@@ -135,6 +135,12 @@ button,input,textarea,select{font-family:inherit}
 footer{max-width:1360px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--dim);border-top:1px solid #262948}
 footer a{color:#C9CCE6}
 
+@media (max-width:600px){
+  .nav{display:flex;width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;padding:6px 6px 6px 10px}
+  .brand{padding-right:8px;margin-right:0}.brand .name{display:none}
+  .navi{min-width:0;flex:1;padding:0 4px;font-size:10px;text-align:center}
+  .me{width:48px}
+}
 @media (max-width:900px){
   .games{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .playrow,.work{flex-direction:column}.playside,.form{width:auto}

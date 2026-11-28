@@ -79,8 +79,9 @@ async function vote(v) {
 }
 
 async function init() {
+  let d;
   try {
-    const d = await api('/api/games/' + encodeURIComponent(id));
+    d = await api('/api/games/' + encodeURIComponent(id));
     game = d.game; myVote = d.myVote;
   } catch (e) {
     $('#page').innerHTML = `<div class="empty" style="flex:1">${esc(e.message)} <a href="/">홈으로</a></div>`;
