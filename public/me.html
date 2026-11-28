@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 프로필</title>
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/config.js"></script>
+<script src="/js/common.js"></script>
+</head>
+<body>
+<div class="wrap" style="max-width:860px">
+  <header id="hdr"></header>
+  <div class="empty hidden" id="guest">로그인하면 내 게임을 볼 수 있어요. <button class="btn" type="button" id="login" style="margin-left:10px">로그인</button></div>
+
+  <div id="body" class="hidden" style="display:flex;flex-direction:column;gap:20px">
+    <section class="card">
+      <h2>내 프로필</h2>
+      <form id="nickForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div style="flex:1;min-width:200px"><label class="lbl" for="nick">닉네임 (2~12자)</label><input class="fld" id="nick" maxlength="12" required></div>
+        <button class="btn" type="submit">바꾸기</button>
+      </form>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn ghost hidden" id="adminLink" href="/admin">운영자 검토 화면</a>
+        <button class="btn ghost" type="button" id="logout">로그아웃</button>
+        <button class="btn danger" type="button" id="leave">탈퇴하기</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-h"><h2>내가 올린 게임</h2><a class="btn" href="/upload" style="margin-left:auto;min-height:40px">새 게임 올리기</a></div>
+      <div id="mine"></div>
+    </section>
+  </div>
+</div>
+<footer id="ftr"></footer>
+
+<script>
+const ST = { pending: '검토 대기', approved: '공개 중', rejected: '반려', hidden: '숨김' };
+async function loadMine() {
+  const d = await api('/api/games?mine=1');
+  const el = $('#mine');
+  if (!d.games.length) { el.innerHTML = '<p style="color:var(--dim);margin:0">아직 올린 게임이 없어요.</p>'; return; }
+  el.innerHTML = d.games.map((g) => `<div class="item">
+      <div class="grow"><b>${esc(g.name)}</b><small>플레이 ${g.plays} · 좋아요 ${g.likes} · ${esc(g.created_at.slice(0, 10))}${g.review_note ? ' · 사유: ' + esc(g.review_note) : ''}</small></div>
+      <span class="st ${esc(g.status)}">${ST[g.status] || ''}</span>
+      <a class="btn ghost" style="min-height:40px" href="/game?id=${encodeURIComponent(g.id)}">열기</a>
+      <button class="btn danger" style="min-height:40px" type="button" data-del="${esc(g.id)}">지우기</button></div>`).join('');
+  el.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('이 게임을 지울까요? 지우면 되돌릴 수 없어요.')) return;
+    try { await api('/api/games/' + b.dataset.del, { method: 'DELETE' }); loadMine(); } catch (e) { toast(e.message); }
+  }));
+}
+App.ready.then(() => {
+  if (!App.me) { $('#guest').classList.remove('hidden'); return; }
+  $('#body').classList.remove('hidden');
+  $('#nick').value = App.me.nickname;
+  if (App.me.isAdmin) $('#adminLink').classList.remove('hidden');
+  loadMine().catch((e) => toast(e.message));
+});
+$('#login').onclick = openLogin;
+$('#nickForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { await api('/api/me', { method: 'PATCH', json: { nickname: $('#nick').value } }); toast('닉네임을 바꿨어요'); } catch (er) { toast(er.message); }
+});
+$('#logout').onclick = async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); location.href = '/'; };
+$('#leave').onclick = async () => {
+  if (!confirm('탈퇴하면 올린 게임과 내 정보가 모두 지워지고 되돌릴 수 없어요. 탈퇴할까요?')) return;
+  try { await api('/api/me', { method: 'DELETE' }); location.href = '/'; } catch (e) { toast(e.message); }
+};
+</script>
+</body>
+</html>

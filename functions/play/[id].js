@@ -1,0 +1,22 @@
+import { getUser, withShim, files, GAME_CSP, GAME_SANDBOX } from '../../src/lib.js';
+
+// 유저 게임 실행: 외부 통신과 사이트 접근이 막힌 격리 상태로만 내보낸다
+export async function onRequestGet({ request, env, params }) {
+  const g = await env.DB.prepare('SELECT owner_id, status FROM games WHERE id = ?').bind(params.id).first();
+  if (!g) return new Response('게임을 찾을 수 없어요', { status: 404 });
+  if (['rejected', 'hidden'].includes(g.status)) {
+    const user = await getUser(request, env);
+    if (!user || (user.id !== g.owner_id && !user.isAdmin)) return new Response('게임을 찾을 수 없어요', { status: 404 });
+  }
+  const html = await files(env).text(`games/${params.id}.html`);
+  if (html == null) return new Response('게임 파일이 없어요', { status: 404 });
+  return new Response(withShim(html), {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'content-security-policy': `${GAME_CSP}; sandbox ${GAME_SANDBOX}`,
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'no-referrer',
+      'cache-control': g.status === 'approved' ? 'public, max-age=300' : 'no-store',
+    },
+  });
+}

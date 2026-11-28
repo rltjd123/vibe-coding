@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>운영자 검토</title>
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/config.js"></script>
+<script src="/js/common.js"></script>
+</head>
+<body>
+<div class="wrap" style="max-width:980px">
+  <header id="hdr"></header>
+  <section class="card">
+    <div class="sec-h"><h2>게임 검토</h2>
+      <div class="tabs" style="margin-left:auto">
+        <button class="chip" type="button" data-s="pending" aria-pressed="true">검토 대기</button>
+        <button class="chip" type="button" data-s="hidden" aria-pressed="false">숨김(신고)</button>
+        <button class="chip" type="button" data-s="approved" aria-pressed="false">공개 중</button>
+        <button class="chip" type="button" data-s="rejected" aria-pressed="false">반려</button>
+      </div>
+    </div>
+    <p style="margin:0;font-size:13px;color:var(--dim)">확인할 것: ① 직접 해 보기 ② 남의 캐릭터·이미지·음악 ③ 선정성·폭력성·도박 ④ 광고·결제·후원·외부 링크 ⑤ 개인정보 입력 요구. 자동 검사 표시는 참고용이에요.</p>
+    <div id="list"></div>
+  </section>
+</div>
+<footer id="ftr"></footer>
+
+<script>
+let status = 'pending';
+async function load() {
+  const el = $('#list');
+  try {
+    const d = await api('/api/admin/games?status=' + status);
+    if (!d.games.length) { el.innerHTML = '<p style="color:var(--dim)">해당하는 게임이 없어요.</p>'; return; }
+    el.innerHTML = d.games.map((g) => `<div class="item" style="align-items:flex-start">
+      <div class="grow"><b>${esc(g.name)}</b>
+        <small>${esc(g.nickname)} (${esc(g.email)}) · ${esc(g.created_at.slice(0, 16).replace('T', ' '))} · SNS 소개 동의: ${g.sns_consent ? '예' : '아니오'}</small>
+        <small>설명: ${esc(g.description || '-')}</small><small>방식: ${esc(g.controls)} / ${esc(g.howto || '-')}</small>
+        ${g.auto_flags ? `<small style="color:#FFE08A">자동 검사: ${esc(g.auto_flags)}</small>` : ''}
+        ${g.reports ? `<small style="color:#FFB3B3">신고 ${g.reports}건: ${g.reportList.map((r) => esc(r.reason)).join(' / ')}</small>` : ''}
+        <input class="fld" data-note="${esc(g.id)}" placeholder="반려·숨김 사유 (올린 사람에게 보여요)" maxlength="200" style="margin-top:8px">
+      </div>
+      <a class="btn ghost" style="min-height:40px" href="/game?id=${encodeURIComponent(g.id)}" target="_blank">해 보기</a>
+      <button class="btn" style="min-height:40px" type="button" data-a="approve" data-id="${esc(g.id)}">승인</button>
+      <button class="btn danger" style="min-height:40px" type="button" data-a="reject" data-id="${esc(g.id)}">반려</button>
+      <button class="btn danger" style="min-height:40px" type="button" data-a="hide" data-id="${esc(g.id)}">숨김</button></div>`).join('');
+    el.querySelectorAll('[data-a]').forEach((b) => (b.onclick = async () => {
+      const note = el.querySelector(`[data-note="${b.dataset.id}"]`).value;
+      if (b.dataset.a !== 'approve' && !note.trim()) return toast('사유를 적어 주세요');
+      try { await api('/api/admin/games/' + b.dataset.id, { method: 'POST', json: { action: b.dataset.a, note } }); load(); } catch (e) { toast(e.message); }
+    }));
+  } catch (e) { el.innerHTML = `<p style="color:var(--dim)">${esc(e.message)}</p>`; }
+}
+document.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => {
+  status = b.dataset.s;
+  document.querySelectorAll('[data-s]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  load();
+}));
+load();
+</script>
+</body>
+</html>

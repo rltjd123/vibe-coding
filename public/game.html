@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>게임</title>
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/config.js"></script>
+<script src="/js/common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header id="hdr"></header>
+  <div class="notice hidden" id="notice" role="status"></div>
+  <div class="remixbar hidden" id="remixOf"></div>
+
+  <div class="playrow" id="page">
+    <div class="playmain">
+      <section class="stage" aria-label="게임">
+        <div class="frame" id="frame">
+          <div class="cover" id="cover">
+            <button class="startbtn" id="start" type="button" aria-label="게임 시작"><svg width="34" height="34" viewBox="0 0 24 24" fill="#16182E" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <span>눌러서 시작</span>
+          </div>
+        </div>
+        <div class="bar">
+          <span class="ico" id="ico"></span>
+          <div class="ttl"><b id="gname">불러오는 중…</b><span id="gby"></span></div>
+          <button class="ibtn" id="like" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/></svg><span id="likeN">좋아요</span></button>
+          <button class="ibtn" id="dislike" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 13V4H4v9z"/><path d="M7 13l4 8c1.5 0 2.5-1 2.5-2.5V15h5a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.3 4H7"/></svg><span id="dislikeN">싫어요</span></button>
+          <button class="ibtn" id="share" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>링크 복사</button>
+          <button class="ibtn" id="report" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>신고</button>
+          <button class="ibtn" id="full" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체화면</button>
+        </div>
+      </section>
+      <section class="info" aria-label="게임 설명">
+        <h3>게임 설명</h3><p id="gdesc"></p>
+        <h3>게임 방식</h3><div class="chips" id="gctl" style="margin-bottom:10px"></div><p id="ghow"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn ghost hidden" id="remix" type="button">이 게임 고쳐 만들기 (리믹스)</button>
+          <button class="btn danger hidden" id="del" type="button">이 게임 지우기</button>
+        </div>
+      </section>
+    </div>
+    <aside class="playside" aria-label="순위표와 다른 게임">
+      <section class="side-card hidden" id="boardCard" aria-label="순위표">
+        <h3>순위표</h3>
+        <ol class="board" id="board"></ol>
+        <p class="hint" id="boardMsg" style="text-align:left;margin-top:8px"></p>
+      </section>
+      <div class="games side" id="side"></div>
+    </aside>
+  </div>
+
+  <section aria-label="게임 더 보기">
+    <div class="sec-h" style="margin-bottom:14px"><h2>다른 사람들이 올린 게임</h2></div>
+    <div class="games" id="more"></div>
+  </section>
+</div>
+<footer id="ftr"></footer>
+
+<script>
+const id = new URLSearchParams(location.search).get('id') || '';
+let game = null, myVote = 0;
+const CTL = { key: '키보드', mouse: '마우스', touch: '터치' };
+
+function paintVotes() {
+  $('#like').classList.toggle('on', myVote === 1);
+  $('#dislike').classList.toggle('on', myVote === -1);
+  $('#likeN').textContent = game.likes ? `좋아요 ${game.likes}` : '좋아요';
+  $('#dislikeN').textContent = game.dislikes ? `싫어요 ${game.dislikes}` : '싫어요';
+}
+async function vote(v) {
+  if (!(await needLogin())) return;
+  try {
+    const d = await api(`/api/games/${id}/like`, { method: 'POST', json: { value: myVote === v ? 0 : v } });
+    game.likes = d.likes; game.dislikes = d.dislikes; myVote = d.myVote; paintVotes();
+  } catch (e) { toast(e.message); }
+}
+
+async function init() {
+  try {
+    const d = await api('/api/games/' + encodeURIComponent(id));
+    game = d.game; myVote = d.myVote;
+  } catch (e) {
+    $('#page').innerHTML = `<div class="empty" style="flex:1">${esc(e.message)} <a href="/">홈으로</a></div>`;
+    return;
+  }
+  document.title = `${game.name} · ${CFG.SITE_NAME}`;
+  $('#gname').textContent = game.name;
+  $('#gby').textContent = '제작: ' + game.nickname;
+  const ico = $('#ico'); ico.style.background = colorOf(game.id);
+  ico.innerHTML = game.has_logo ? `<img src="/logo/${game.id}" alt="">` : esc([...game.name][0] || '?');
+  $('#gdesc').textContent = game.description || '설명이 없어요.';
+  $('#ghow').textContent = game.howto || '';
+  $('#gctl').innerHTML = game.controls.split(',').filter(Boolean).map((c) => `<span class="chip ro">${CTL[c] || ''}</span>`).join('');
+  paintVotes();
+
+  const n = $('#notice');
+  const msg = {
+    pending: '검토 전 게임이에요. 이 링크를 아는 사람만 할 수 있고, 검토가 끝나면 메인 화면에도 보여요.',
+    rejected: '검토에서 반려된 게임이에요. 올린 사람과 운영자만 볼 수 있어요.' + (game.review_note ? ' 사유: ' + game.review_note : ''),
+    hidden: '신고나 운영 정책 때문에 숨겨진 게임이에요. 올린 사람과 운영자만 볼 수 있어요.' + (game.review_note ? ' 사유: ' + game.review_note : ''),
+  }[game.status];
+  if (msg) { n.textContent = msg; n.classList.remove('hidden'); }
+  if (d.canManage) $('#del').classList.remove('hidden');
+  if (game.allow_remix && game.status === 'approved') $('#remix').classList.remove('hidden');
+  if (d.original) {
+    const o = d.original, r = $('#remixOf');
+    r.innerHTML = o.id
+      ? `리믹스 게임이에요 · 원작: <a href="/game?id=${encodeURIComponent(o.id)}">${esc(o.name)}</a> (제작: ${esc(o.nickname)})`
+      : '리믹스 게임이에요 · 원작은 삭제됐어요';
+    r.classList.remove('hidden');
+  }
+  if (game.status === 'approved') loadBoard();
+}
+
+async function loadBoard() {
+  try {
+    const d = await api(`/api/games/${id}/scores`);
+    if (!d.top.length) return;   // 점수를 보내는 게임만 순위표를 보여 준다
+    $('#boardCard').classList.remove('hidden');
+    $('#board').innerHTML = d.top.map((t) => `<li><span>${esc(t.nickname)}</span><b>${Number(t.best).toLocaleString('ko-KR')}</b></li>`).join('');
+    $('#boardMsg').textContent = d.mine != null ? `내 최고 점수: ${Number(d.mine).toLocaleString('ko-KR')}` : '';
+  } catch {}
+}
+
+let loginHinted = false;
+async function onScore(score) {
+  if (!game || game.status !== 'approved') return;
+  await App.ready;
+  if (!App.me) {
+    if (!loginHinted) { loginHinted = true; toast(`점수 ${score.toLocaleString('ko-KR')}! 로그인하면 순위표에 올라가요`); }
+    return;
+  }
+  try {
+    const r = await api(`/api/games/${id}/scores`, { method: 'POST', json: { score } });
+    if (r.newRecord) toast(`내 최고 기록 ${r.best.toLocaleString('ko-KR')}점!`);
+    loadBoard();
+  } catch {}
+}
+
+$('#start').addEventListener('click', () => {
+  if (!game) return;
+  const f = document.createElement('iframe');
+  f.setAttribute('sandbox', CFG.GAME_SANDBOX);   // 사이트 쿠키·저장소에 접근하지 못하게 격리
+  f.setAttribute('allow', 'fullscreen');
+  f.title = game.name; f.src = '/play/' + encodeURIComponent(id);
+  $('#cover').remove(); $('#frame').appendChild(f); f.focus();
+  onGameMessage(f, (type, value) => { if (type === 'score') onScore(value); });
+  Played.add(game);
+  api(`/api/games/${id}/play`, { method: 'POST' }).catch(() => {});
+});
+$('#like').onclick = () => vote(1);
+$('#dislike').onclick = () => vote(-1);
+$('#full').onclick = () => $('#frame').requestFullscreen?.();
+$('#share').onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); toast('링크를 복사했어요'); } catch { toast('주소창의 링크를 복사해 주세요'); }
+};
+$('#report').onclick = async () => {
+  if (!(await needLogin())) return;
+  const m = openModal(`<h2>게임 신고</h2><p class="sub">신고한 내용은 운영자가 확인해요. 저작권 등 권리 침해 신고는 <span data-mail></span> 로도 보낼 수 있어요.</p>
+    <label class="lbl" for="rr">신고 사유</label>
+    <select class="fld" id="rr"><option value="copyright">남의 게임·이미지·음악을 허락 없이 씀</option><option value="adult">선정적·폭력적이거나 도박 요소가 있음</option>
+      <option value="malware">악성 코드·피싱이 의심됨</option><option value="ads">광고·결제·후원 유도가 있음</option><option value="privacy">개인정보를 요구함</option><option value="other">그 밖의 문제</option></select>
+    <label class="lbl" for="rd">자세한 내용 (선택)</label><textarea class="fld" id="rd" rows="3" maxlength="300"></textarea>
+    <div class="row"><button class="btn ghost" type="button" id="rc">취소</button><button class="btn" type="button" id="rs">신고하기</button></div>`);
+  $('#rc', m).onclick = closeModal;
+  $('#rs', m).onclick = async () => {
+    try { await api(`/api/games/${id}/report`, { method: 'POST', json: { reason: $('#rr').value, detail: $('#rd').value } }); closeModal(); toast('신고를 접수했어요'); }
+    catch (e) { toast(e.message); }
+  };
+};
+$('#remix').onclick = async () => {
+  if (!(await needLogin())) return;
+  try {
+    const r = await fetch(`/api/games/${id}/source`, { credentials: 'same-origin' });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || '코드를 가져오지 못했어요');
+    handOffGame({ name: game.name + ' 리믹스.html', text: await r.text(), remixOf: game.id, remixName: game.name, remixBy: game.nickname });
+  } catch (e) { toast(e.message); }
+};
+$('#del').onclick = async () => {
+  if (!confirm('이 게임을 지울까요? 지우면 되돌릴 수 없어요.')) return;
+  try { await api('/api/games/' + id, { method: 'DELETE' }); location.href = '/me'; } catch (e) { toast(e.message); }
+};
+
+init();
+api('/api/games?sort=popular').then((d) => {
+  const others = d.games.filter((g) => g.id !== id);
+  fillGrid($('#side'), others.slice(0, 12));
+  fillGrid($('#more'), others.slice(12), 9);
+}).catch(() => {});
+</script>
+</body>
+</html>

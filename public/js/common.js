@@ -1,0 +1,192 @@
+// 모든 화면이 함께 쓰는 기능: 메뉴, 로그인, 게임 타일
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(path, opt = {}) {
+  if (opt.json) { opt.body = JSON.stringify(opt.json); opt.headers = { 'content-type': 'application/json' }; }
+  const r = await fetch(path, { credentials: 'same-origin', ...opt });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || '요청에 실패했어요. 잠시 뒤 다시 해 주세요');
+  return d;
+}
+
+const App = { me: null, clientId: '', onLogin: () => location.reload() };
+App.ready = api('/api/me').then((d) => { App.me = d.user; App.clientId = d.googleClientId; }).catch(() => {});
+
+const ICON = {
+  logo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16182E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l-5 7 5 7"/><path d="M16 5l5 7-5 7"/><path d="M13.5 4l-3 16"/></svg>',
+  fresh: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>',
+  played: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg>',
+  search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16182E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>',
+};
+
+function logoHtml() {
+  return `<a class="brand" href="/" aria-label="홈"><span class="mark">${ICON.logo}</span><span class="name" data-site></span></a>`;
+}
+
+function renderHeader() {
+  const el = $('#hdr');
+  if (el) {
+    el.innerHTML = `<nav class="nav" aria-label="주 메뉴">${logoHtml()}
+      <a class="navi" href="/?tab=new">${ICON.fresh}방금 올라온 게임</a>
+      <a class="navi" href="/?tab=played">${ICON.played}내가 한 게임</a>
+      <a class="navi" href="/?tab=search">${ICON.search}찾기</a>
+      <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><span>${ICON.user}</span></a></nav>`;
+    $('#meBtn').addEventListener('click', (e) => { if (!App.me) { e.preventDefault(); openLogin(); } });
+  }
+  const f = $('#ftr');
+  if (f) f.innerHTML = `<a href="/terms">이용약관</a><a href="/policy">운영 정책</a><a href="/privacy"><b>개인정보처리방침</b></a>
+    <span>운영: <span data-op></span> · 문의: <span data-mail></span></span>`;
+  fillConfig();
+}
+
+function fillConfig(root = document) {
+  root.querySelectorAll('[data-site]').forEach((e) => (e.textContent = CFG.SITE_NAME));
+  root.querySelectorAll('[data-op]').forEach((e) => (e.textContent = CFG.OPERATOR));
+  root.querySelectorAll('[data-mail]').forEach((e) => (e.textContent = CFG.CONTACT_EMAIL));
+  root.querySelectorAll('[data-date]').forEach((e) => (e.textContent = CFG.EFFECTIVE_DATE));
+  if (!document.title.includes(CFG.SITE_NAME)) document.title = `${document.title} · ${CFG.SITE_NAME}`;
+}
+
+// ── 창(모달) ──
+function openModal(html) {
+  closeModal();
+  const w = document.createElement('div');
+  w.className = 'modal-bg'; w.id = 'modal';
+  w.innerHTML = `<section class="modal" role="dialog" aria-modal="true">${html}</section>`;
+  w.addEventListener('click', (e) => { if (e.target === w) closeModal(); });
+  document.body.appendChild(w);
+  fillConfig(w);
+  return w;
+}
+function closeModal() { $('#modal')?.remove(); }
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ── 구글 로그인 ──
+function loadGsi() {
+  if (window.google?.accounts) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = no;
+    document.head.appendChild(s);
+  });
+}
+async function openLogin() {
+  await App.ready;
+  const m = openModal(`<h2>로그인</h2>
+    <p class="sub">게임을 올리거나 좋아요·신고를 하려면 로그인이 필요해요. 게임은 로그인 없이도 할 수 있어요.</p>
+    <label class="chk"><input type="checkbox" id="ag1"><span>만 14세 이상이에요 <em>(필수)</em></span></label>
+    <label class="chk"><input type="checkbox" id="ag2"><span><a href="/terms" target="_blank">이용약관</a>과 <a href="/privacy" target="_blank">개인정보 수집·이용</a>에 동의해요 <em>(필수)</em><br>
+      <small>수집 항목: 구글 계정 식별자, 이메일, 닉네임 · 목적: 회원 확인과 게임 관리 · 보관: 탈퇴할 때까지</small></span></label>
+    <div id="gbtn" class="gbtn off"></div>
+    <p class="sub" id="lmsg">두 항목에 체크하면 구글 로그인 버튼이 켜져요.</p>
+    <button type="button" class="btn ghost" id="lclose">닫기</button>`);
+  $('#lclose', m).onclick = closeModal;
+  if (!App.clientId) { $('#lmsg', m).textContent = '구글 로그인 설정이 아직 안 됐어요 (운영자: README의 3단계를 확인해 주세요).'; return; }
+  try { await loadGsi(); } catch { $('#lmsg', m).textContent = '구글 로그인 창을 불러오지 못했어요.'; return; }
+  google.accounts.id.initialize({
+    client_id: App.clientId,
+    callback: async (r) => {
+      try {
+        await api('/api/auth/google', { method: 'POST', json: { credential: r.credential, agree: $('#ag1').checked && $('#ag2').checked } });
+        const d = await api('/api/me'); App.me = d.user;
+        closeModal(); App.onLogin();
+      } catch (e) { $('#lmsg').textContent = e.message; }
+    },
+  });
+  google.accounts.id.renderButton($('#gbtn', m), { theme: 'filled_blue', size: 'large', text: 'continue_with', locale: 'ko', width: 280 });
+  const sync = () => $('#gbtn', m).classList.toggle('off', !($('#ag1', m).checked && $('#ag2', m).checked));
+  $('#ag1', m).onchange = $('#ag2', m).onchange = sync;
+}
+async function needLogin() { await App.ready; if (App.me) return true; openLogin(); return false; }
+
+// ── 게임 타일 ──
+const COLORS = ['#2E86DE', '#10AC84', '#5F27CD', '#EE5253', '#0ABDE3', '#C44569', '#D35400', '#16A085', '#8E44AD', '#B8860B', '#1E3799', '#009432'];
+function colorOf(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
+function tile(g, big) {
+  const a = document.createElement('a');
+  a.className = 'tile' + (big ? ' big' : '');
+  a.href = '/game?id=' + encodeURIComponent(g.id);
+  a.setAttribute('aria-label', g.name);
+  a.style.background = colorOf(g.id);
+  a.innerHTML = (g.has_logo ? `<img src="/logo/${encodeURIComponent(g.id)}" alt="" loading="lazy">` : `<span class="ini" aria-hidden="true">${esc([...g.name][0] || '?')}</span>`) +
+    `<span class="cap">${esc(g.name)}</span>`;
+  return a;
+}
+function fillGrid(el, games, bigEvery) {
+  el.innerHTML = '';
+  games.forEach((g, i) => el.appendChild(tile(g, bigEvery && i % bigEvery === 0)));
+}
+
+// ── 내가 한 게임 (이 기기에만 저장) ──
+const Played = {
+  list() { try { return JSON.parse(localStorage.getItem('played') || '[]'); } catch { return []; } },
+  add(g) {
+    try {
+      const l = this.list().filter((x) => x.id !== g.id);
+      l.unshift({ id: g.id, name: g.name, has_logo: g.has_logo });
+      localStorage.setItem('played', JSON.stringify(l.slice(0, 60)));
+    } catch {}
+  },
+};
+
+// 올린 게임을 격리해서 미리 실행할 때 쓰는 준비 코드 (서버 withShim 과 같은 역할)
+const SHIM = "<script>(function(){function mem(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}['localStorage','sessionStorage'].forEach(function(n){try{window[n].getItem('x')}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e2){}}});function send(t,v){try{parent.postMessage({__vg:1,type:t,value:v},'*')}catch(e){}}window.VG={submitScore:function(n){n=Number(n);if(isFinite(n))send('score',n)},gameStart:function(){send('start')},gameOver:function(){send('over')}};})();</" + "script>";
+function previewDoc(html) {
+  const add = `<meta http-equiv="Content-Security-Policy" content="${CFG.GAME_CSP}">` + SHIM;
+  const head = html.match(/<head[^>]*>/i);
+  if (head) return html.replace(head[0], () => head[0] + add);
+  const doc = html.match(/<!doctype[^>]*>/i);
+  if (doc) return html.replace(doc[0], () => doc[0] + add);
+  return add + html;
+}
+
+// 게임(격리된 iframe)이 VG.submitScore(점수)로 보낸 메시지만 받는다
+function onGameMessage(frame, handler) {
+  window.addEventListener('message', (e) => {
+    if (!frame.isConnected || e.source !== frame.contentWindow) return;
+    const d = e.data;
+    if (!d || d.__vg !== 1 || typeof d.type !== 'string') return;
+    handler(d.type, d.value);
+  });
+}
+
+// 바이브코딩 도우미: 코드 붙여넣기 → 올리기 화면으로
+function openPasteCode() {
+  const m = openModal(`<h2>코드 붙여넣기</h2>
+    <p class="sub">ChatGPT·Claude 등이 만들어 준 HTML 코드를 통째로 붙여 넣으세요. 파일로 저장할 필요가 없어요.</p>
+    <label class="vh" for="pc">HTML 코드</label>
+    <textarea class="fld" id="pc" rows="12" spellcheck="false" placeholder="<!DOCTYPE html> 로 시작하는 코드를 붙여 넣으세요" style="font-family:ui-monospace,monospace;font-size:12px"></textarea>
+    <div class="row"><button class="btn ghost" type="button" id="pcno">취소</button><button class="btn" type="button" id="pcok" style="flex:2">이 코드로 올리기</button></div>`);
+  $('#pcno', m).onclick = closeModal;
+  $('#pcok', m).onclick = () => {
+    let t = $('#pc', m).value.trim();
+    const fence = t.match(/```(?:html)?\s*([\s\S]*?)```/i);  // AI 답변을 통째로 붙여도 코드 부분만 꺼낸다
+    if (fence) t = fence[1].trim();
+    if (!/<(html|body|canvas|script|div)[\s>]/i.test(t)) return toast('HTML 코드가 아닌 것 같아요');
+    if (new Blob([t]).size > 5 * 1024 * 1024) return toast('게임 코드는 5MB까지 올릴 수 있어요');
+    handOffGame({ name: '붙여넣은 게임.html', text: t });
+  };
+}
+// 게임을 올리기 화면으로 넘긴다 (리믹스면 원작 정보도 함께)
+function handOffGame(p) {
+  try { sessionStorage.setItem('pendingGame', JSON.stringify(p)); location.href = '/upload'; }
+  catch { toast('파일이 너무 커서 넘기지 못했어요. 올리기 화면에서 직접 골라 주세요'); setTimeout(() => (location.href = '/upload'), 1200); }
+}
+
+// AI에게 게임을 고쳐 달라고 할 때 쓸 부탁 문장 + 코드를 복사
+async function copyFixPrompt(code) {
+  const text = '아래 HTML 게임을 고쳐 줘. 바꾸고 싶은 점: [여기에 적기]\n' +
+    '조건: HTML 파일 하나로, 외부 서버와 통신하지 말 것. 점수가 있으면 게임이 끝날 때 ' +
+    'if (window.VG) VG.submitScore(점수); 를 불러 줘. 고친 전체 코드를 한 번에 보여 줘.\n\n```html\n' + code + '\n```';
+  try { await navigator.clipboard.writeText(text); toast('AI에게 붙여 넣을 부탁 문장을 복사했어요'); }
+  catch { toast('복사하지 못했어요. 브라우저 권한을 확인해 주세요'); }
+}
+
+document.addEventListener('DOMContentLoaded', renderHeader);

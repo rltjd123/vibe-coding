@@ -1,0 +1,26 @@
+name = "vibe-games"
+compatibility_date = "2025-06-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vibe-games"
+database_id = "012e238b-89dc-4f26-8627-c6c69f19797c"
+
+# 게임 파일 저장소: 아래 둘 중 하나만 켜세요.
+# (1) R2 — 결제 수단 등록 필요, 무료 10GB
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "vibe-games"
+
+# (2) KV — 결제 수단 없이 무료 1GB. 쓰려면 위 R2 세 줄을 지우고 아래 주석을 푸세요.
+# [[kv_namespaces]]
+# binding = "KV"
+# id = "여기에_KV_ID"
+
+[vars]
+GOOGLE_CLIENT_ID = "여기에_구글_클라이언트_ID"   # 공개돼도 괜찮은 값
+
+# 이 저장소는 공개되어 있으므로 아래 두 값은 여기 적지 말고 비밀 값으로 등록합니다 (README 4단계)
+#   SESSION_SECRET : 로그인 서명용 긴 무작위 문자열
+#   ADMIN_EMAILS   : 운영자 구글 이메일 (여러 명이면 쉼표로 구분)
