@@ -25,9 +25,7 @@ export async function onRequestGet({ request, env }) {
     `SELECT ${LIST_COLS} FROM games g JOIN users u ON u.id = g.owner_id
      WHERE g.status = 'approved' AND (?1 = '%%' OR g.name LIKE ?1 OR g.description LIKE ?1)
      ORDER BY ${sort} LIMIT 120`).bind(like).all();
-  let games = results.map((r) => markStaff(env, r));
-  if (url.searchParams.get('staff')) games = games.filter((r) => r.staff);
-  return json({ games });
+  return json({ games: results.map((r) => markStaff(env, r)) });
 }
 
 // 앱 올리기

@@ -60,11 +60,6 @@ async function load(q) {
       const d = await api('/api/games?q=' + encodeURIComponent(q || ''));
       return show(d.games, q ? '찾는 앱이 없어요. 다른 말로 찾아보세요.' : '아직 올라온 앱이 없어요.');
     }
-    if (tab === 'staff') {
-      $('#listTitle').textContent = '운영진이 만든 앱';
-      const s = await api('/api/games?sort=new&staff=1');
-      return show(s.games, '운영진 앱을 준비하고 있어요.');
-    }
     $('#listTitle').textContent = tab === 'new' ? '방금 올라온 앱' : '인기 앱';
     const d = await api('/api/games?sort=' + (tab === 'new' ? 'new' : 'popular'));
     show(d.games, '아직 올라온 앱이 없어요. 첫 앱을 올려 보세요!');

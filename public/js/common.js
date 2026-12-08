@@ -31,7 +31,6 @@ function renderHeader() {
     el.innerHTML = `<nav class="nav" aria-label="주 메뉴">${logoHtml()}
       <a class="navi" href="/?tab=new">${ICON.fresh}방금 올라온 앱</a>
       <a class="navi" href="/?tab=played">${ICON.played}내가 써 본 앱</a>
-      <a class="navi" href="/?tab=staff">${ICON.fresh}운영진이 만든 앱</a>
       <a class="navi" href="/?tab=search">${ICON.search}찾기</a>
       <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><span>${ICON.user}</span></a></nav>`;
     $('#meBtn').addEventListener('click', (e) => { if (!App.me) { e.preventDefault(); openLogin(); } });
