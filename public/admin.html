@@ -13,7 +13,7 @@
 <div class="wrap" style="max-width:980px">
   <header id="hdr"></header>
   <section class="card">
-    <div class="sec-h"><h2>게임 검토</h2>
+    <div class="sec-h"><h2>앱 검토</h2>
       <div class="tabs" style="margin-left:auto">
         <button class="chip" type="button" data-s="pending" aria-pressed="true">검토 대기</button>
         <button class="chip" type="button" data-s="hidden" aria-pressed="false">숨김(신고)</button>
@@ -33,7 +33,7 @@ async function load() {
   const el = $('#list');
   try {
     const d = await api('/api/admin/games?status=' + status);
-    if (!d.games.length) { el.innerHTML = '<p style="color:var(--dim)">해당하는 게임이 없어요.</p>'; return; }
+    if (!d.games.length) { el.innerHTML = '<p style="color:var(--dim)">해당하는 앱이 없어요.</p>'; return; }
     el.innerHTML = d.games.map((g) => `<div class="item" style="align-items:flex-start">
       <div class="grow"><b>${esc(g.name)}</b>
         <small>${esc(g.nickname)} (${esc(g.email)}) · ${esc(g.created_at.slice(0, 16).replace('T', ' '))} · SNS 소개 동의: ${g.sns_consent ? '예' : '아니오'}</small>

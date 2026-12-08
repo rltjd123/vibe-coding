@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI로 만든 게임, 올리고 같이 놀기</title>
-<meta name="description" content="바이브코딩으로 만든 게임을 파일 하나로 올리고, 다른 사람이 만든 게임을 바로 해 보세요.">
+<title>AI로 만든 앱, 올리고 같이 써 보기</title>
+<meta name="description" content="게임, 도구, 무엇이든. 바이브코딩으로 만든 앱을 파일 하나로 올리고, 다른 사람이 만든 앱을 바로 써 보세요.">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
@@ -13,21 +13,23 @@
 <div class="wrap">
   <header id="hdr"></header>
 
-  <section class="drop" id="drop" aria-label="게임 올리기">
+  <section class="drop" id="drop" aria-label="앱 올리기">
     <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F4F5FB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-    <h2>만든 게임 파일을 여기에 끌어다 놓으세요</h2>
-    <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 플레이 링크가 생겨요</p>
+    <h2>만든 앱 파일을 여기에 끌어다 놓으세요</h2>
+    <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 앱 링크가 생겨요</p>
     <p><button type="button" class="linkbtn" id="paste">코드를 복사해 왔다면? 붙여넣기로 올리기</button> · <a href="/policy#make">AI로 만드는 법 보기</a></p>
     <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
-    <label class="btn go" for="file">게임 올리기 →</label>
+    <label class="btn go" for="file">앱 올리기 →</label>
   </section>
 
-  <section aria-label="게임 목록">
+  <div class="promo hidden" id="promo"><a id="promoLink" target="_blank" rel="noopener"></a><button type="button" id="promoX" aria-label="안내 닫기">×</button></div>
+
+  <section aria-label="앱 목록">
     <div class="sec-h" style="margin-bottom:14px">
-      <h1 id="listTitle">인기 게임</h1>
+      <h1 id="listTitle">인기 앱</h1>
       <form id="searchForm" class="hidden" role="search" style="display:flex;gap:8px;flex:1;max-width:420px">
-        <label class="vh" for="q">게임 찾기</label>
-        <input class="fld" id="q" type="search" placeholder="게임 이름이나 설명으로 찾기" maxlength="30">
+        <label class="vh" for="q">앱 찾기</label>
+        <input class="fld" id="q" type="search" placeholder="앱 이름이나 설명으로 찾기" maxlength="30">
         <button class="btn" type="submit">찾기</button>
       </form>
     </div>
@@ -49,28 +51,44 @@ function show(games, msg) {
 async function load(q) {
   try {
     if (tab === 'played') {
-      $('#listTitle').textContent = '내가 한 게임';
-      return show(Played.list(), '아직 해 본 게임이 없어요. 아무 게임이나 눌러 보세요.');
+      $('#listTitle').textContent = '내가 써 본 앱';
+      return show(Played.list(), '아직 써 본 앱이 없어요. 아무 앱이나 눌러 보세요.');
     }
     if (tab === 'search') {
-      $('#listTitle').textContent = '게임 찾기';
+      $('#listTitle').textContent = '앱 찾기';
       $('#searchForm').classList.remove('hidden');
       const d = await api('/api/games?q=' + encodeURIComponent(q || ''));
-      return show(d.games, q ? '찾는 게임이 없어요. 다른 말로 찾아보세요.' : '아직 올라온 게임이 없어요.');
+      return show(d.games, q ? '찾는 앱이 없어요. 다른 말로 찾아보세요.' : '아직 올라온 앱이 없어요.');
     }
-    $('#listTitle').textContent = tab === 'new' ? '방금 올라온 게임' : '인기 게임';
+    if (tab === 'staff') {
+      $('#listTitle').textContent = '운영진이 만든 앱';
+      const s = await api('/api/games?sort=new&staff=1');
+      return show(s.games, '운영진 앱을 준비하고 있어요.');
+    }
+    $('#listTitle').textContent = tab === 'new' ? '방금 올라온 앱' : '인기 앱';
     const d = await api('/api/games?sort=' + (tab === 'new' ? 'new' : 'popular'));
-    show(d.games, '아직 올라온 게임이 없어요. 첫 게임을 올려 보세요!');
+    show(d.games, '아직 올라온 앱이 없어요. 첫 앱을 올려 보세요!');
   } catch (e) { show([], e.message); }
 }
 $('#searchForm').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value.trim()); });
 load();
 
+// 안내 배너: 운영자가 config.js 에 채운 경우에만 보이고, 닫으면 같은 문구는 다시 안 뜬다
+(function () {
+  const t = CFG.BANNER_TEXT, u = CFG.BANNER_URL;
+  if (!t || !u) return;
+  try { if (localStorage.getItem('promoX') === t) return; } catch {}
+  $('#promoLink').textContent = t + ' →';
+  $('#promoLink').href = u;
+  $('#promo').classList.remove('hidden');
+  $('#promoX').addEventListener('click', () => { $('#promo').classList.add('hidden'); try { localStorage.setItem('promoX', t); } catch {} });
+})();
+
 // 파일을 고르면 올리기 화면으로 넘긴다
 async function takeFile(file) {
   if (!file) return;
   if (!/\.html?$/i.test(file.name)) return toast('HTML 파일만 올릴 수 있어요');
-  if (file.size > 5 * 1024 * 1024) return toast('게임 파일은 5MB까지 올릴 수 있어요');
+  if (file.size > 5 * 1024 * 1024) return toast('앱 파일은 5MB까지 올릴 수 있어요');
   handOffGame({ name: file.name, text: await file.text() });
 }
 $('#paste').onclick = openPasteCode;

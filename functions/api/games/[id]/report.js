@@ -9,7 +9,7 @@ export async function onRequestPost({ request, env, params }) {
   const { reason, detail } = await request.json().catch(() => ({}));
   if (!REASONS.includes(reason)) return err(400, '신고 사유를 골라 주세요');
   const g = await env.DB.prepare('SELECT id, status FROM games WHERE id = ?').bind(params.id).first();
-  if (!g) return err(404, '게임을 찾을 수 없어요');
+  if (!g) return err(404, '앱을 찾을 수 없어요');
 
   const text = `${reason}: ${String(detail || '').slice(0, 300)}`;
   await env.DB.prepare('INSERT OR IGNORE INTO reports (game_id, user_id, reason, created_at) VALUES (?, ?, ?, ?)')

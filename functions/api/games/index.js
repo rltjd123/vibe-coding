@@ -1,11 +1,11 @@
 import {
-  json, err, getUser, sameOrigin, newId, autoFlags, files,
+  json, err, getUser, markStaff, sameOrigin, newId, autoFlags, files,
   REQUIRED_CONSENTS, CONSENT_VERSION, LIMITS,
 } from '../../../src/lib.js';
 
-const LIST_COLS = 'g.id, g.name, g.description, g.has_logo, g.plays, g.likes, g.status, g.created_at, u.nickname';
+const LIST_COLS = 'g.id, g.name, g.description, g.has_logo, g.plays, g.likes, g.status, g.created_at, u.nickname, u.email';
 
-// 게임 목록: ?sort=popular|new  ?q=검색어  ?mine=1
+// 앱 목록: ?sort=popular|new  ?q=검색어  ?mine=1
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const sort = url.searchParams.get('sort') === 'new' ? 'g.created_at DESC' : 'g.plays DESC, g.created_at DESC';
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
     const { results } = await env.DB.prepare(
       `SELECT ${LIST_COLS}, g.review_note FROM games g JOIN users u ON u.id = g.owner_id
        WHERE g.owner_id = ? ORDER BY g.created_at DESC`).bind(user.id).all();
-    return json({ games: results });
+    return json({ games: results.map((r) => markStaff(env, r)) });
   }
 
   const like = `%${q.replace(/[%_]/g, '')}%`;
@@ -25,10 +25,12 @@ export async function onRequestGet({ request, env }) {
     `SELECT ${LIST_COLS} FROM games g JOIN users u ON u.id = g.owner_id
      WHERE g.status = 'approved' AND (?1 = '%%' OR g.name LIKE ?1 OR g.description LIKE ?1)
      ORDER BY ${sort} LIMIT 120`).bind(like).all();
-  return json({ games: results });
+  let games = results.map((r) => markStaff(env, r));
+  if (url.searchParams.get('staff')) games = games.filter((r) => r.staff);
+  return json({ games });
 }
 
-// 게임 올리기
+// 앱 올리기
 export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return err(403, '잘못된 요청이에요');
   const user = await getUser(request, env);
@@ -53,28 +55,28 @@ export async function onRequestPost({ request, env }) {
   const description = String(form.get('description') || '').trim();
   const howto = String(form.get('howto') || '').trim();
   const controls = String(form.get('controls') || '').split(',').filter((c) => ['key', 'mouse', 'touch'].includes(c)).join(',');
-  if (name.length < 1 || name.length > 30) return err(400, '게임 이름은 1~30자로 적어 주세요');
+  if (name.length < 1 || name.length > 30) return err(400, '앱 이름은 1~30자로 적어 주세요');
   if (description.length > 200) return err(400, '설명은 200자까지 적을 수 있어요');
-  if (howto.length > 300) return err(400, '게임 방식은 300자까지 적을 수 있어요');
-  if (!controls) return err(400, '게임 방식(키보드·마우스·터치)을 하나 이상 골라 주세요');
+  if (howto.length > 300) return err(400, '사용 방법은 300자까지 적을 수 있어요');
+  if (!controls) return err(400, '사용 방법(키보드·마우스·터치)을 하나 이상 골라 주세요');
 
-  // 리믹스: 고쳐 만들기를 허용할지, 다른 게임을 고쳐 만든 것인지
+  // 리믹스: 고쳐 만들기를 허용할지, 다른 앱을 고쳐 만든 것인지
   const allowRemix = form.get('allow_remix') === '1' ? 1 : 0;
   if (allowRemix && !consents.includes('remix_allow')) return err(400, '리믹스 허용 조건에 동의해 주세요');
   let remixOf = String(form.get('remix_of') || '');
   if (remixOf) {
     const orig = await env.DB.prepare("SELECT id FROM games WHERE id = ? AND allow_remix = 1 AND status = 'approved'").bind(remixOf).first();
-    if (!orig) return err(400, '원작 게임이 리믹스를 허용하지 않거나 찾을 수 없어요');
+    if (!orig) return err(400, '원작 앱이 리믹스를 허용하지 않거나 찾을 수 없어요');
     if (!consents.includes('remix_follow')) return err(400, '원작 표시 조건에 동의해 주세요');
   }
 
-  // 4) 게임 파일 확인
+  // 4) 앱 파일 확인
   const file = form.get('file');
-  if (!file || typeof file === 'string') return err(400, '게임 파일이 없어요');
+  if (!file || typeof file === 'string') return err(400, '앱 파일이 없어요');
   if (!/\.html?$/i.test(file.name || '')) return err(400, 'HTML 파일만 올릴 수 있어요');
-  if (file.size > LIMITS.gameBytes) return err(400, '게임 파일은 5MB까지 올릴 수 있어요');
+  if (file.size > LIMITS.gameBytes) return err(400, '앱 파일은 5MB까지 올릴 수 있어요');
   const html = await file.text();
-  if (!/<(html|body|canvas|script|div)[\s>]/i.test(html)) return err(400, 'HTML 게임 파일이 아닌 것 같아요');
+  if (!/<(html|body|canvas|script|div)[\s>]/i.test(html)) return err(400, 'HTML 앱 파일이 아닌 것 같아요');
 
   // 5) 로고(선택)
   const logo = form.get('logo');

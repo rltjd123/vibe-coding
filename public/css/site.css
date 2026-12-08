@@ -36,7 +36,7 @@ button,input,textarea,select{font-family:inherit}
 .fld::placeholder{color:#7F84A8}
 .lbl{display:block;font-size:13px;font-weight:700;margin:0 0 6px;color:#E3E5F5}
 
-/* 게임 격자 */
+/* 앱 격자 */
 .sec-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sec-h h1,.sec-h h2{margin:0;font-size:20px}
 .games{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-flow:dense;gap:14px}
 .games.side{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -148,3 +148,11 @@ footer a{color:#C9CCE6}
   .drop{padding:28px 18px 88px}.drop .go{right:50%;transform:translateX(50%)}
   .doc{padding:20px 18px}
 }
+
+/* 운영진 표시, 안내 배너 */
+.tile .staff{position:absolute;top:8px;left:8px;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--ink);font-size:11px;font-weight:800}
+.promo{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.promo.hidden{display:none}
+.promo a{flex:1;color:var(--text);font-weight:700;text-decoration:none}
+.promo a:hover{color:var(--accent)}
+.promo button{min-width:36px;min-height:36px;border:0;border-radius:10px;background:transparent;color:var(--dim);font-size:20px;cursor:pointer}

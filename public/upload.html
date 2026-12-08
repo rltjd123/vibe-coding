@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>게임 올리기</title>
+<title>앱 올리기</title>
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
@@ -13,8 +13,8 @@
   <header id="hdr"></header>
 
   <!-- 파일이 아직 없을 때 -->
-  <section class="drop hidden" id="drop" aria-label="게임 파일 고르기">
-    <h2>올릴 게임 파일을 골라 주세요</h2>
+  <section class="drop hidden" id="drop" aria-label="앱 파일 고르기">
+    <h2>올릴 앱 파일을 골라 주세요</h2>
     <p>HTML 파일 하나 (5MB까지) · <button type="button" class="linkbtn" id="paste">코드 붙여넣기로 올리기</button></p>
     <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
     <label class="btn go" for="file">파일 고르기</label>
@@ -22,20 +22,20 @@
 
   <!-- 파일을 올린 뒤 -->
   <div class="work hidden" id="work">
-    <form class="form" id="form" aria-label="게임 정보">
+    <form class="form" id="form" aria-label="앱 정보">
       <div class="remixbar hidden" id="remixInfo"></div>
       <div>
-        <span class="lbl">게임 로고 (선택)</span>
+        <span class="lbl">앱 로고 (선택)</span>
         <div class="logopick">
           <label for="logo" id="logoBox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9CCE6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>올리기</label>
           <input class="vh" id="logo" type="file" accept="image/png,image/jpeg,image/webp">
           <p>PNG·JPG·WEBP, 정사각형 추천, 500KB까지<br>안 올리면 이름 첫 글자로 만든 기본 아이콘을 써요</p>
         </div>
       </div>
-      <div><label class="lbl" for="name">게임 이름</label><input class="fld" id="name" type="text" maxlength="30" required></div>
-      <div><label class="lbl" for="desc">한 줄 설명</label><textarea class="fld" id="desc" rows="2" maxlength="200" placeholder="어떤 게임인지 한두 문장으로 알려 주세요" style="resize:none"></textarea></div>
+      <div><label class="lbl" for="name">앱 이름</label><input class="fld" id="name" type="text" maxlength="30" required></div>
+      <div><label class="lbl" for="desc">한 줄 설명</label><textarea class="fld" id="desc" rows="2" maxlength="200" placeholder="어떤 앱인지 한두 문장으로 알려 주세요" style="resize:none"></textarea></div>
       <div>
-        <span class="lbl">게임 방식</span>
+        <span class="lbl">사용 방법</span>
         <div class="chips" style="margin-bottom:10px">
           <button type="button" class="chip" data-c="key" aria-pressed="true">키보드</button>
           <button type="button" class="chip" data-c="mouse" aria-pressed="false">마우스</button>
@@ -46,17 +46,17 @@
       </div>
       <label class="chk" style="border:0;padding:0">
         <input type="checkbox" id="allowRemix">
-        <span><b>다른 사람이 고쳐 만들 수 있게 허용 (리믹스)</b><small>허용하면 게임 화면에 "고쳐 만들기" 버튼이 생기고, 만들어진 게임에는 원작으로 내 게임과 닉네임이 표시돼요.</small></span>
+        <span><b>다른 사람이 고쳐 만들 수 있게 허용 (리믹스)</b><small>허용하면 앱 화면에 "고쳐 만들기" 버튼이 생기고, 만들어진 앱에는 원작으로 내 앱과 닉네임이 표시돼요.</small></span>
       </label>
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
-        <button class="btn block" type="submit">게임 올리기</button>
-        <p class="hint">올리기 전에 운영 정책 동의 창이 한 번 떠요<br>올리면 바로 내 플레이 링크가 생겨요</p>
+        <button class="btn block" type="submit">앱 올리기</button>
+        <p class="hint">올리기 전에 운영 정책 동의 창이 한 번 떠요<br>올리면 바로 내 앱 링크가 생겨요</p>
       </div>
     </form>
 
-    <section class="preview" aria-label="미리 플레이">
+    <section class="preview" aria-label="미리 실행">
       <div class="top">
-        <span class="live"><i></i>미리 플레이 중</span>
+        <span class="live"><i></i>미리 실행 중</span>
         <span style="font-size:13px;color:var(--dim)" id="fname"></span>
         <button class="btn ghost" type="button" id="fixPrompt" style="margin-left:auto;min-height:44px;font-size:13px">AI로 고치기 문장 복사</button>
         <button class="sq" type="button" id="again" aria-label="처음부터 다시"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/></svg></button>
@@ -66,14 +66,14 @@
       </div>
       <div class="box" id="box"></div>
       <p class="hint" id="scoreTest" style="text-align:left;color:#6EE7B7"></p>
-      <p class="hint" style="text-align:left">게임이 안 보이거나 멈추면: 사이트에서는 안전을 위해 게임이 인터넷과 통신하지 못하게 막아요. 이미지·소리는 파일 안에 넣고, 라이브러리는 허용된 곳(cdnjs, jsDelivr, unpkg)에서만 불러와 주세요. <a href="/policy#tech">자세히 보기</a></p>
+      <p class="hint" style="text-align:left">앱이 안 보이거나 멈추면: 사이트에서는 안전을 위해 앱이 인터넷과 통신하지 못하게 막아요. 이미지·소리는 파일 안에 넣고, 라이브러리는 허용된 곳(cdnjs, jsDelivr, unpkg)에서만 불러와 주세요. <a href="/policy#tech">자세히 보기</a></p>
     </section>
   </div>
 </div>
 <footer id="ftr"></footer>
 
 <script>
-App.onLogin = () => { renderHeader(); toast('로그인됐어요. 게임 올리기를 다시 눌러 주세요'); };   // 로그인해도 적어 둔 내용이 사라지지 않게 새로고침하지 않는다
+App.onLogin = () => { renderHeader(); toast('로그인됐어요. 앱 올리기를 다시 눌러 주세요'); };   // 로그인해도 적어 둔 내용이 사라지지 않게 새로고침하지 않는다
 let pending = null;   // { name, text }
 let logoFile = null;
 
@@ -81,7 +81,7 @@ function runPreview() {
   const box = $('#box'); box.innerHTML = '';
   const f = document.createElement('iframe');
   f.setAttribute('sandbox', CFG.GAME_SANDBOX);
-  f.title = '게임 미리 플레이';
+  f.title = '앱 미리 실행';
   f.srcdoc = previewDoc(pending.text);
   box.appendChild(f);
   $('#scoreTest').textContent = '';
@@ -106,7 +106,7 @@ function setGame(p) {
 async function takeFile(file) {
   if (!file) return;
   if (!/\.html?$/i.test(file.name)) return toast('HTML 파일만 올릴 수 있어요');
-  if (file.size > 5 * 1024 * 1024) return toast('게임 파일은 5MB까지 올릴 수 있어요');
+  if (file.size > 5 * 1024 * 1024) return toast('앱 파일은 5MB까지 올릴 수 있어요');
   setGame({ name: file.name, text: await file.text() });
 }
 $('#file').onchange = (e) => takeFile(e.target.files[0]);
@@ -134,29 +134,29 @@ if (!pending) $('#drop').classList.remove('hidden');
 
 // ── 동의 창 ──
 const TERMS = [
-  ['own', true, '내가 만들었거나 쓸 권리가 있는 게임이에요', '남의 게임, 캐릭터, 이미지, 음악, 글꼴을 허락 없이 쓰지 않았어요. AI로 만든 게임도 올릴 수 있지만, 게임 안의 내용에 대한 책임은 올린 사람에게 있어요.'],
-  ['license', true, '사이트에서 게임을 보여 줄 수 있게 허락해요', '저작권은 계속 나에게 있어요. 사이트가 게임을 실행하고 전시하고, 썸네일을 만들고, 사이트 안에서 소개하는 데 무료로 쓰도록 허락해요. 게임을 지우면 허락도 끝나요.'],
-  ['noads', true, '게임 안에 광고·결제·후원 기능을 넣지 않았어요', '광고, 결제, 후원 링크, 다른 사이트로 보내는 유도를 넣지 않아요. 비영리 공간으로 운영하기 위한 약속이에요.'],
-  ['privacy', true, '게임에서 개인정보를 모으지 않아요', '이름, 연락처, 위치 같은 정보를 입력받거나 밖으로 보내지 않아요.'],
-  ['safe', true, '안전한 게임이에요', '악성 코드, 해킹·피싱, 몰래 채굴하는 코드가 없어요. 지나친 선정성·폭력성, 돈을 거는 도박 요소, 혐오 표현이 없어요.'],
-  ['review', true, '검토와 조치에 동의해요', '올린 게임은 자동 검사와 운영자 검토를 거쳐 메인에 보여요. 규칙을 어기거나 권리 침해 신고가 들어오면 운영자가 게임을 숨기거나 지울 수 있어요.'],
-  ['sns', false, 'SNS에서 내 게임을 소개해도 좋아요', '좋은 게임은 사이트의 인스타그램 등에서 게임 화면과 제작자 닉네임을 함께 소개할 수 있어요. 언제든 철회할 수 있어요.'],
+  ['own', true, '내가 만들었거나 쓸 권리가 있는 앱이에요', '남의 앱, 캐릭터, 이미지, 음악, 글꼴을 허락 없이 쓰지 않았어요. AI로 만든 앱도 올릴 수 있지만, 앱 안의 내용에 대한 책임은 올린 사람에게 있어요.'],
+  ['license', true, '사이트에서 앱을 보여 줄 수 있게 허락해요', '저작권은 계속 나에게 있어요. 사이트가 앱을 실행하고 전시하고, 썸네일을 만들고, 사이트 안에서 소개하는 데 무료로 쓰도록 허락해요. 앱을 지우면 허락도 끝나요.'],
+  ['noads', true, '앱 안에 광고·결제·후원 기능을 넣지 않았어요', '광고, 결제, 후원 링크, 다른 사이트로 보내는 유도를 넣지 않아요. 모두가 무료로 안심하고 쓰는 공간을 위한 약속이에요.'],
+  ['privacy', true, '앱에서 개인정보를 모으지 않아요', '이름, 연락처, 위치 같은 정보를 입력받거나 밖으로 보내지 않아요.'],
+  ['safe', true, '안전한 앱이에요', '악성 코드, 해킹·피싱, 몰래 채굴하는 코드가 없어요. 지나친 선정성·폭력성, 돈을 거는 도박 요소, 혐오 표현이 없어요.'],
+  ['review', true, '검토와 조치에 동의해요', '올린 앱은 자동 검사와 운영자 검토를 거쳐 메인에 보여요. 규칙을 어기거나 권리 침해 신고가 들어오면 운영자가 앱을 숨기거나 지울 수 있어요.'],
+  ['sns', false, 'SNS에서 내 앱을 소개해도 좋아요', '좋은 앱은 사이트의 인스타그램 등에서 앱 화면과 제작자 닉네임을 함께 소개할 수 있어요. 언제든 철회할 수 있어요.'],
 ];
 
 $('#form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!pending) return toast('게임 파일을 먼저 골라 주세요');
+  if (!pending) return toast('앱 파일을 먼저 골라 주세요');
   const controls = [...document.querySelectorAll('.chip[data-c][aria-pressed="true"]')].map((b) => b.dataset.c);
-  if (!$('#name').value.trim()) return toast('게임 이름을 적어 주세요');
-  if (!controls.length) return toast('게임 방식을 하나 이상 골라 주세요');
-  if (!(await needLogin())) return;   // 로그인하고 나서 다시 "게임 올리기"를 누르면 된다
+  if (!$('#name').value.trim()) return toast('앱 이름을 적어 주세요');
+  if (!controls.length) return toast('사용 방법을 하나 이상 골라 주세요');
+  if (!(await needLogin())) return;   // 로그인하고 나서 다시 "앱 올리기"를 누르면 된다
 
   const extra = [];
-  if ($('#allowRemix').checked) extra.push(['remix_allow', true, '리믹스 허용 조건에 동의해요', '다른 회원이 이 게임의 코드를 받아 고쳐서 이 사이트에 올릴 수 있어요. 리믹스 게임에는 원작과 내 닉네임이 표시돼요. 허용을 거두거나 원작을 지워도 이미 만들어진 리믹스는 남을 수 있어요.']);
-  if (pending.remixOf) extra.push(['remix_follow', true, '원작 표시 조건을 지켜요', '이 게임은 다른 회원의 게임을 고쳐 만든 것이에요. 원작과 원작자 표시는 지울 수 없고, 리믹스 게임은 이 사이트 안에서만 공개돼요.']);
+  if ($('#allowRemix').checked) extra.push(['remix_allow', true, '리믹스 허용 조건에 동의해요', '다른 회원이 이 앱의 코드를 받아 고쳐서 이 사이트에 올릴 수 있어요. 리믹스 앱에는 원작과 내 닉네임이 표시돼요. 허용을 거두거나 원작을 지워도 이미 만들어진 리믹스는 남을 수 있어요.']);
+  if (pending.remixOf) extra.push(['remix_follow', true, '원작 표시 조건을 지켜요', '이 앱은 다른 회원의 앱을 고쳐 만든 것이에요. 원작과 원작자 표시는 지울 수 없고, 리믹스 앱은 이 사이트 안에서만 공개돼요.']);
   const ALL = [...TERMS.slice(0, 6), ...extra, TERMS[6]];
   const m = openModal(`<h2>올리기 전에 꼭 확인해 주세요</h2>
-    <p class="sub"><span data-site></span>은(는) 누구나 만든 게임을 무료로 올리고 함께 즐기는 비영리 공간이에요. 모두가 안심하고 놀 수 있도록, 아래 필수 항목에 모두 동의해야 게임을 올릴 수 있어요.</p>
+    <p class="sub"><span data-site></span>은(는) 누구나 만든 앱을 무료로 올리고 함께 쓰는 공간이에요. 모두가 안심하고 쓸 수 있도록, 아래 필수 항목에 모두 동의해야 앱을 올릴 수 있어요.</p>
     <label class="chk all"><input type="checkbox" id="call"><span>전체 동의 (선택 항목 포함)</span></label>
     <div>${ALL.map(([id, req, t, d]) => `<label class="chk"><input type="checkbox" data-t="${id}" ${req ? 'data-req' : ''}><span><b><em>[${req ? '필수' : '선택'}]</em> ${t}</b><small>${d}</small></span></label>`).join('')}</div>
     <p class="sub">자세한 내용은 <a href="/terms" target="_blank">이용약관</a>, <a href="/policy" target="_blank">운영 정책</a>, <a href="/privacy" target="_blank">개인정보처리방침</a>에서 볼 수 있어요.</p>

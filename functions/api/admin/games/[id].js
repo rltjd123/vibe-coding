@@ -10,6 +10,6 @@ export async function onRequestPost({ request, env, params }) {
   if (!status) return err(400, '잘못된 조치예요');
   const r = await env.DB.prepare('UPDATE games SET status = ?, review_note = ? WHERE id = ?')
     .bind(status, String(note || '').slice(0, 200), params.id).run();
-  if (!r.meta.changes) return err(404, '게임을 찾을 수 없어요');
+  if (!r.meta.changes) return err(404, '앱을 찾을 수 없어요');
   return json({ ok: true, status });
 }

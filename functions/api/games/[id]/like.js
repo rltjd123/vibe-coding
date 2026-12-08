@@ -8,7 +8,7 @@ export async function onRequestPost({ request, env, params }) {
   const { value } = await request.json().catch(() => ({}));
   if (![1, -1, 0].includes(value)) return err(400, '잘못된 값이에요');
   const g = await env.DB.prepare("SELECT id FROM games WHERE id = ? AND status IN ('approved','pending')").bind(params.id).first();
-  if (!g) return err(404, '게임을 찾을 수 없어요');
+  if (!g) return err(404, '앱을 찾을 수 없어요');
 
   if (value === 0) {
     await env.DB.prepare('DELETE FROM votes WHERE game_id = ? AND user_id = ?').bind(g.id, user.id).run();

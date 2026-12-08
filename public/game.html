@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>게임</title>
+<title>앱</title>
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
@@ -16,10 +16,10 @@
 
   <div class="playrow" id="page">
     <div class="playmain">
-      <section class="stage" aria-label="게임">
+      <section class="stage" aria-label="앱">
         <div class="frame" id="frame">
           <div class="cover" id="cover">
-            <button class="startbtn" id="start" type="button" aria-label="게임 시작"><svg width="34" height="34" viewBox="0 0 24 24" fill="#16182E" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="startbtn" id="start" type="button" aria-label="앱 시작"><svg width="34" height="34" viewBox="0 0 24 24" fill="#16182E" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
             <span>눌러서 시작</span>
           </div>
         </div>
@@ -33,16 +33,16 @@
           <button class="ibtn" id="full" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체화면</button>
         </div>
       </section>
-      <section class="info" aria-label="게임 설명">
-        <h3>게임 설명</h3><p id="gdesc"></p>
-        <h3>게임 방식</h3><div class="chips" id="gctl" style="margin-bottom:10px"></div><p id="ghow"></p>
+      <section class="info" aria-label="앱 설명">
+        <h3>앱 설명</h3><p id="gdesc"></p>
+        <h3>사용 방법</h3><div class="chips" id="gctl" style="margin-bottom:10px"></div><p id="ghow"></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-          <button class="btn ghost hidden" id="remix" type="button">이 게임 고쳐 만들기 (리믹스)</button>
-          <button class="btn danger hidden" id="del" type="button">이 게임 지우기</button>
+          <button class="btn ghost hidden" id="remix" type="button">이 앱 고쳐 만들기 (리믹스)</button>
+          <button class="btn danger hidden" id="del" type="button">이 앱 지우기</button>
         </div>
       </section>
     </div>
-    <aside class="playside" aria-label="순위표와 다른 게임">
+    <aside class="playside" aria-label="순위표와 다른 앱">
       <section class="side-card hidden" id="boardCard" aria-label="순위표">
         <h3>순위표</h3>
         <ol class="board" id="board"></ol>
@@ -52,8 +52,8 @@
     </aside>
   </div>
 
-  <section aria-label="게임 더 보기">
-    <div class="sec-h" style="margin-bottom:14px"><h2>다른 사람들이 올린 게임</h2></div>
+  <section aria-label="앱 더 보기">
+    <div class="sec-h" style="margin-bottom:14px"><h2>다른 사람들이 올린 앱</h2></div>
     <div class="games" id="more"></div>
   </section>
 </div>
@@ -89,7 +89,7 @@ async function init() {
   }
   document.title = `${game.name} · ${CFG.SITE_NAME}`;
   $('#gname').textContent = game.name;
-  $('#gby').textContent = '제작: ' + game.nickname;
+  $('#gby').textContent = '제작: ' + game.nickname + (game.staff ? ' · 운영진' : '');
   const ico = $('#ico'); ico.style.background = colorOf(game.id);
   ico.innerHTML = game.has_logo ? `<img src="/logo/${game.id}" alt="">` : esc([...game.name][0] || '?');
   $('#gdesc').textContent = game.description || '설명이 없어요.';
@@ -99,9 +99,9 @@ async function init() {
 
   const n = $('#notice');
   const msg = {
-    pending: '검토 전 게임이에요. 이 링크를 아는 사람만 할 수 있고, 검토가 끝나면 메인 화면에도 보여요.',
-    rejected: '검토에서 반려된 게임이에요. 올린 사람과 운영자만 볼 수 있어요.' + (game.review_note ? ' 사유: ' + game.review_note : ''),
-    hidden: '신고나 운영 정책 때문에 숨겨진 게임이에요. 올린 사람과 운영자만 볼 수 있어요.' + (game.review_note ? ' 사유: ' + game.review_note : ''),
+    pending: '검토 전 앱이에요. 이 링크를 아는 사람만 할 수 있고, 검토가 끝나면 메인 화면에도 보여요.',
+    rejected: '검토에서 반려된 앱이에요. 올린 사람과 운영자만 볼 수 있어요.' + (game.review_note ? ' 사유: ' + game.review_note : ''),
+    hidden: '신고나 운영 정책 때문에 숨겨진 앱이에요. 올린 사람과 운영자만 볼 수 있어요.' + (game.review_note ? ' 사유: ' + game.review_note : ''),
   }[game.status];
   if (msg) { n.textContent = msg; n.classList.remove('hidden'); }
   if (d.canManage) $('#del').classList.remove('hidden');
@@ -109,8 +109,8 @@ async function init() {
   if (d.original) {
     const o = d.original, r = $('#remixOf');
     r.innerHTML = o.id
-      ? `리믹스 게임이에요 · 원작: <a href="/game?id=${encodeURIComponent(o.id)}">${esc(o.name)}</a> (제작: ${esc(o.nickname)})`
-      : '리믹스 게임이에요 · 원작은 삭제됐어요';
+      ? `리믹스 앱이에요 · 원작: <a href="/game?id=${encodeURIComponent(o.id)}">${esc(o.name)}</a> (제작: ${esc(o.nickname)})`
+      : '리믹스 앱이에요 · 원작은 삭제됐어요';
     r.classList.remove('hidden');
   }
   if (game.status === 'approved') loadBoard();
@@ -119,7 +119,7 @@ async function init() {
 async function loadBoard() {
   try {
     const d = await api(`/api/games/${id}/scores`);
-    if (!d.top.length) return;   // 점수를 보내는 게임만 순위표를 보여 준다
+    if (!d.top.length) return;   // 점수를 보내는 앱만 순위표를 보여 준다
     $('#boardCard').classList.remove('hidden');
     $('#board').innerHTML = d.top.map((t) => `<li><span>${esc(t.nickname)}</span><b>${Number(t.best).toLocaleString('ko-KR')}</b></li>`).join('');
     $('#boardMsg').textContent = d.mine != null ? `내 최고 점수: ${Number(d.mine).toLocaleString('ko-KR')}` : '';
@@ -160,9 +160,9 @@ $('#share').onclick = async () => {
 };
 $('#report').onclick = async () => {
   if (!(await needLogin())) return;
-  const m = openModal(`<h2>게임 신고</h2><p class="sub">신고한 내용은 운영자가 확인해요. 저작권 등 권리 침해 신고는 <span data-mail></span> 로도 보낼 수 있어요.</p>
+  const m = openModal(`<h2>앱 신고</h2><p class="sub">신고한 내용은 운영자가 확인해요. 저작권 등 권리 침해 신고는 <span data-mail></span> 로도 보낼 수 있어요.</p>
     <label class="lbl" for="rr">신고 사유</label>
-    <select class="fld" id="rr"><option value="copyright">남의 게임·이미지·음악을 허락 없이 씀</option><option value="adult">선정적·폭력적이거나 도박 요소가 있음</option>
+    <select class="fld" id="rr"><option value="copyright">남의 앱·이미지·음악을 허락 없이 씀</option><option value="adult">선정적·폭력적이거나 도박 요소가 있음</option>
       <option value="malware">악성 코드·피싱이 의심됨</option><option value="ads">광고·결제·후원 유도가 있음</option><option value="privacy">개인정보를 요구함</option><option value="other">그 밖의 문제</option></select>
     <label class="lbl" for="rd">자세한 내용 (선택)</label><textarea class="fld" id="rd" rows="3" maxlength="300"></textarea>
     <div class="row"><button class="btn ghost" type="button" id="rc">취소</button><button class="btn" type="button" id="rs">신고하기</button></div>`);
@@ -181,7 +181,7 @@ $('#remix').onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 $('#del').onclick = async () => {
-  if (!confirm('이 게임을 지울까요? 지우면 되돌릴 수 없어요.')) return;
+  if (!confirm('이 앱을 지울까요? 지우면 되돌릴 수 없어요.')) return;
   try { await api('/api/games/' + id, { method: 'DELETE' }); location.href = '/me'; } catch (e) { toast(e.message); }
 };
 

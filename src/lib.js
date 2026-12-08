@@ -20,6 +20,9 @@ export const isAdmin = (env, email) =>
   (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean).includes((email || '').toLowerCase());
 
 // 다른 사이트에서 보낸 요청(CSRF) 차단
+// 운영진(ADMIN_EMAILS)이 올린 앱에 staff 표시를 붙이고, 이메일은 응답에서 지운다
+export const markStaff = (env, row) => { if (row) { row.staff = isAdmin(env, row.email) ? 1 : 0; delete row.email; } return row; };
+
 export const sameOrigin = (request) => {
   const o = request.headers.get('origin');
   return !o || o === new URL(request.url).origin;
@@ -78,8 +81,8 @@ export const newId = () => {
   return [...crypto.getRandomValues(new Uint8Array(10))].map((b) => abc[b % abc.length]).join('');
 };
 
-// ── 유저 게임 격리 ─────────────────────────────────────────────
-// 유저가 올린 게임은 외부로 데이터를 보내지 못하고(connect-src 'none'),
+// ── 유저 앱 격리 ─────────────────────────────────────────────
+// 유저가 올린 앱은 외부로 데이터를 보내지 못하고(connect-src 'none'),
 // 사이트 쿠키·저장소에 접근하지 못하게(sandbox) 막은 상태로만 실행한다.
 const CDN = 'https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com';
 export const GAME_CSP =
@@ -89,8 +92,8 @@ export const GAME_CSP =
   `worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
 export const GAME_SANDBOX = 'allow-scripts allow-pointer-lock';
 
-// 격리된 화면에서는 localStorage가 막혀 게임이 멈출 수 있어 임시 저장소로 바꿔 주고,
-// 게임이 사이트에 점수를 알릴 수 있는 VG 도구를 넣어 준다 (Poki SDK 같은 방식, postMessage만 사용).
+// 격리된 화면에서는 localStorage가 막혀 앱이 멈출 수 있어 임시 저장소로 바꿔 주고,
+// 앱이 사이트에 점수를 알릴 수 있는 VG 도구를 넣어 준다 (Poki SDK 같은 방식, postMessage만 사용).
 export const SHIM =
   "<script>(function(){function mem(){var d={};return{getItem:function(k){return k in d?d[k]:null}," +
   "setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}}," +
@@ -124,7 +127,7 @@ export function autoFlags(html) {
 }
 
 export const REQUIRED_CONSENTS = ['own', 'license', 'noads', 'privacy', 'safe', 'review'];
-export const CONSENT_VERSION = '2026-12-v2';
+export const CONSENT_VERSION = '2026-12-v4';
 export const LIMITS = { gameBytes: 5 * 1024 * 1024, logoBytes: 500 * 1024, perDay: 5, hideAtReports: 5, scoreGapMs: 3000 };
 
 // ── 파일 저장소: R2(BUCKET)가 연결돼 있으면 R2, 아니면 KV를 쓴다 ──

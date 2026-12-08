@@ -20,7 +20,7 @@ export async function onRequestPatch({ request, env }) {
   return json({ ok: true });
 }
 
-// 탈퇴: 올린 게임과 개인정보를 모두 지운다
+// 탈퇴: 올린 앱과 개인정보를 모두 지운다
 export async function onRequestDelete({ request, env }) {
   if (!sameOrigin(request)) return err(403, '잘못된 요청이에요');
   const user = await getUser(request, env);

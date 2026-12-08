@@ -1,4 +1,4 @@
-// 모든 화면이 함께 쓰는 기능: 메뉴, 로그인, 게임 타일
+// 모든 화면이 함께 쓰는 기능: 메뉴, 로그인, 앱 타일
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -29,8 +29,9 @@ function renderHeader() {
   const el = $('#hdr');
   if (el) {
     el.innerHTML = `<nav class="nav" aria-label="주 메뉴">${logoHtml()}
-      <a class="navi" href="/?tab=new">${ICON.fresh}방금 올라온 게임</a>
-      <a class="navi" href="/?tab=played">${ICON.played}내가 한 게임</a>
+      <a class="navi" href="/?tab=new">${ICON.fresh}방금 올라온 앱</a>
+      <a class="navi" href="/?tab=played">${ICON.played}내가 써 본 앱</a>
+      <a class="navi" href="/?tab=staff">${ICON.fresh}운영진이 만든 앱</a>
       <a class="navi" href="/?tab=search">${ICON.search}찾기</a>
       <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><span>${ICON.user}</span></a></nav>`;
     $('#meBtn').addEventListener('click', (e) => { if (!App.me) { e.preventDefault(); openLogin(); } });
@@ -80,10 +81,10 @@ function loadGsi() {
 async function openLogin() {
   await App.ready;
   const m = openModal(`<h2>로그인</h2>
-    <p class="sub">게임을 올리거나 좋아요·신고를 하려면 로그인이 필요해요. 게임은 로그인 없이도 할 수 있어요.</p>
+    <p class="sub">앱을 올리거나 좋아요·신고를 하려면 로그인이 필요해요. 앱은 로그인 없이도 할 수 있어요.</p>
     <label class="chk"><input type="checkbox" id="ag1"><span>만 14세 이상이에요 <em>(필수)</em></span></label>
     <label class="chk"><input type="checkbox" id="ag2"><span><a href="/terms" target="_blank">이용약관</a>과 <a href="/privacy" target="_blank">개인정보 수집·이용</a>에 동의해요 <em>(필수)</em><br>
-      <small>수집 항목: 구글 계정 식별자, 이메일, 닉네임 · 목적: 회원 확인과 게임 관리 · 보관: 탈퇴할 때까지</small></span></label>
+      <small>수집 항목: 구글 계정 식별자, 이메일, 닉네임 · 목적: 회원 확인과 앱 관리 · 보관: 탈퇴할 때까지</small></span></label>
     <div id="gbtn" class="gbtn off"></div>
     <p class="sub" id="lmsg">두 항목에 체크하면 구글 로그인 버튼이 켜져요.</p>
     <button type="button" class="btn ghost" id="lclose">닫기</button>`);
@@ -106,7 +107,7 @@ async function openLogin() {
 }
 async function needLogin() { await App.ready; if (App.me) return true; openLogin(); return false; }
 
-// ── 게임 타일 ──
+// ── 앱 타일 ──
 const COLORS = ['#2E86DE', '#10AC84', '#5F27CD', '#EE5253', '#0ABDE3', '#C44569', '#D35400', '#16A085', '#8E44AD', '#B8860B', '#1E3799', '#009432'];
 function colorOf(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
 function tile(g, big) {
@@ -116,7 +117,7 @@ function tile(g, big) {
   a.setAttribute('aria-label', g.name);
   a.style.background = colorOf(g.id);
   a.innerHTML = (g.has_logo ? `<img src="/logo/${encodeURIComponent(g.id)}" alt="" loading="lazy">` : `<span class="ini" aria-hidden="true">${esc([...g.name][0] || '?')}</span>`) +
-    `<span class="cap">${esc(g.name)}</span>`;
+    (g.staff ? '<span class="staff">운영진</span>' : '') + `<span class="cap">${esc(g.name)}</span>`;
   return a;
 }
 function fillGrid(el, games, bigEvery) {
@@ -124,7 +125,7 @@ function fillGrid(el, games, bigEvery) {
   games.forEach((g, i) => el.appendChild(tile(g, bigEvery && i % bigEvery === 0)));
 }
 
-// ── 내가 한 게임 (이 기기에만 저장) ──
+// ── 내가 써 본 앱 (이 기기에만 저장) ──
 const Played = {
   list() { try { return JSON.parse(localStorage.getItem('played') || '[]'); } catch { return []; } },
   add(g) {
@@ -136,7 +137,7 @@ const Played = {
   },
 };
 
-// 올린 게임을 격리해서 미리 실행할 때 쓰는 준비 코드 (서버 withShim 과 같은 역할)
+// 올린 앱을 격리해서 미리 실행할 때 쓰는 준비 코드 (서버 withShim 과 같은 역할)
 const SHIM = "<script>(function(){function mem(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}['localStorage','sessionStorage'].forEach(function(n){try{window[n].getItem('x')}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e2){}}});function send(t,v){try{parent.postMessage({__vg:1,type:t,value:v},'*')}catch(e){}}window.VG={submitScore:function(n){n=Number(n);if(isFinite(n))send('score',n)},gameStart:function(){send('start')},gameOver:function(){send('over')}};})();</" + "script>";
 function previewDoc(html) {
   const add = `<meta http-equiv="Content-Security-Policy" content="${CFG.GAME_CSP}">` + SHIM;
@@ -147,7 +148,7 @@ function previewDoc(html) {
   return add + html;
 }
 
-// 게임(격리된 iframe)이 VG.submitScore(점수)로 보낸 메시지만 받는다
+// 앱(격리된 iframe)이 VG.submitScore(점수)로 보낸 메시지만 받는다
 function onGameMessage(frame, handler) {
   window.addEventListener('message', (e) => {
     if (!frame.isConnected || e.source !== frame.contentWindow) return;
@@ -170,20 +171,20 @@ function openPasteCode() {
     const fence = t.match(/```(?:html)?\s*([\s\S]*?)```/i);  // AI 답변을 통째로 붙여도 코드 부분만 꺼낸다
     if (fence) t = fence[1].trim();
     if (!/<(html|body|canvas|script|div)[\s>]/i.test(t)) return toast('HTML 코드가 아닌 것 같아요');
-    if (new Blob([t]).size > 5 * 1024 * 1024) return toast('게임 코드는 5MB까지 올릴 수 있어요');
-    handOffGame({ name: '붙여넣은 게임.html', text: t });
+    if (new Blob([t]).size > 5 * 1024 * 1024) return toast('앱 코드는 5MB까지 올릴 수 있어요');
+    handOffGame({ name: '붙여넣은 앱.html', text: t });
   };
 }
-// 게임을 올리기 화면으로 넘긴다 (리믹스면 원작 정보도 함께)
+// 앱을 올리기 화면으로 넘긴다 (리믹스면 원작 정보도 함께)
 function handOffGame(p) {
   try { sessionStorage.setItem('pendingGame', JSON.stringify(p)); location.href = '/upload'; }
   catch { toast('파일이 너무 커서 넘기지 못했어요. 올리기 화면에서 직접 골라 주세요'); setTimeout(() => (location.href = '/upload'), 1200); }
 }
 
-// AI에게 게임을 고쳐 달라고 할 때 쓸 부탁 문장 + 코드를 복사
+// AI에게 앱을 고쳐 달라고 할 때 쓸 부탁 문장 + 코드를 복사
 async function copyFixPrompt(code) {
-  const text = '아래 HTML 게임을 고쳐 줘. 바꾸고 싶은 점: [여기에 적기]\n' +
-    '조건: HTML 파일 하나로, 외부 서버와 통신하지 말 것. 점수가 있으면 게임이 끝날 때 ' +
+  const text = '아래 HTML 앱을 고쳐 줘. 바꾸고 싶은 점: [여기에 적기]\n' +
+    '조건: HTML 파일 하나로, 외부 서버와 통신하지 말 것. 점수가 있으면 앱이 끝날 때 ' +
     'if (window.VG) VG.submitScore(점수); 를 불러 줘. 고친 전체 코드를 한 번에 보여 줘.\n\n```html\n' + code + '\n```';
   try { await navigator.clipboard.writeText(text); toast('AI에게 붙여 넣을 부탁 문장을 복사했어요'); }
   catch { toast('복사하지 못했어요. 브라우저 권한을 확인해 주세요'); }

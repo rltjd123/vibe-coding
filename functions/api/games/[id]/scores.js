@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env, params }) {
   return json({ top: results, mine });
 }
 
-// 점수 올리기: { score } — 공개(승인)된 게임만, 높은 점수가 좋은 방식
+// 점수 올리기: { score } — 공개(승인)된 앱만, 높은 점수가 좋은 방식
 export async function onRequestPost({ request, env, params }) {
   if (!sameOrigin(request)) return err(403, '잘못된 요청이에요');
   const user = await getUser(request, env);
@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env, params }) {
   const { score } = await request.json().catch(() => ({}));
   if (typeof score !== 'number' || !Number.isFinite(score) || score < 0 || score > 1e9) return err(400, '점수가 올바르지 않아요');
   const g = await env.DB.prepare("SELECT id FROM games WHERE id = ? AND status = 'approved'").bind(params.id).first();
-  if (!g) return err(404, '공개된 게임에서만 순위표가 열려요');
+  if (!g) return err(404, '공개된 앱에서만 순위표가 열려요');
 
   const cur = await env.DB.prepare('SELECT best, updated_at FROM scores WHERE game_id = ? AND user_id = ?').bind(g.id, user.id).first();
   if (cur && Date.now() - Date.parse(cur.updated_at) < LIMITS.scoreGapMs) return err(429, '잠시 뒤 다시 보내 주세요');
