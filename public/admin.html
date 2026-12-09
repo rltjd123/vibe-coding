@@ -16,6 +16,7 @@
     <div class="sec-h"><h2>앱 검토</h2>
       <div class="tabs" style="margin-left:auto">
         <button class="chip" type="button" data-s="pending" aria-pressed="true">검토 대기</button>
+        <button class="chip" type="button" data-s="update" aria-pressed="false">새 버전 검토</button>
         <button class="chip" type="button" data-s="hidden" aria-pressed="false">숨김(신고)</button>
         <button class="chip" type="button" data-s="approved" aria-pressed="false">공개 중</button>
         <button class="chip" type="button" data-s="rejected" aria-pressed="false">반려</button>
@@ -34,6 +35,19 @@ async function load() {
   try {
     const d = await api('/api/admin/games?status=' + status);
     if (!d.games.length) { el.innerHTML = '<p style="color:var(--dim)">해당하는 앱이 없어요.</p>'; return; }
+    if (status === 'update') {
+      el.innerHTML = d.games.map((g) => `<div class="item" style="align-items:flex-start">
+      <div class="grow"><b>${esc(g.name)}</b> <small style="display:inline;color:var(--dim)">공개 중 · 새 버전 ${esc(g.update.at.slice(0, 16).replace('T', ' '))}</small>
+        <small>${esc(g.nickname)} (${esc(g.email)})</small>
+        <small>바뀐 점: ${esc(g.update.note || '(적지 않음)')}</small>
+        ${g.update.flags ? `<small style="color:#FFE08A">자동 검사: ${esc(g.update.flags)}</small>` : ''}
+        <input class="fld" data-note="${esc(g.id)}" placeholder="반려 사유 (올린 사람에게 보여요)" maxlength="180" style="margin-top:8px">
+      </div>
+      <a class="btn ghost" style="min-height:40px" href="/play/${encodeURIComponent(g.id)}?next=1" target="_blank" rel="noopener">새 버전 해 보기</a>
+      <a class="btn ghost" style="min-height:40px" href="/game?id=${encodeURIComponent(g.id)}" target="_blank">지금 버전</a>
+      <button class="btn" style="min-height:40px" type="button" data-a="approve_update" data-id="${esc(g.id)}">새 버전 승인</button>
+      <button class="btn danger" style="min-height:40px" type="button" data-a="reject_update" data-id="${esc(g.id)}">반려</button></div>`).join('');
+    } else
     el.innerHTML = d.games.map((g) => `<div class="item" style="align-items:flex-start">
       <div class="grow"><b>${esc(g.name)}</b>
         <small>${esc(g.nickname)} (${esc(g.email)}) · ${esc(g.created_at.slice(0, 16).replace('T', ' '))} · SNS 소개 동의: ${g.sns_consent ? '예' : '아니오'}</small>
@@ -48,7 +62,7 @@ async function load() {
       <button class="btn danger" style="min-height:40px" type="button" data-a="hide" data-id="${esc(g.id)}">숨김</button></div>`).join('');
     el.querySelectorAll('[data-a]').forEach((b) => (b.onclick = async () => {
       const note = el.querySelector(`[data-note="${b.dataset.id}"]`).value;
-      if (b.dataset.a !== 'approve' && !note.trim()) return toast('사유를 적어 주세요');
+      if (!b.dataset.a.startsWith('approve') && !note.trim()) return toast('사유를 적어 주세요');
       try { await api('/api/admin/games/' + b.dataset.id, { method: 'POST', json: { action: b.dataset.a, note } }); load(); } catch (e) { toast(e.message); }
     }));
   } catch (e) { el.innerHTML = `<p style="color:var(--dim)">${esc(e.message)}</p>`; }

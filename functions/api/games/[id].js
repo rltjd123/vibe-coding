@@ -1,4 +1,4 @@
-import { json, err, getUser, markStaff, sameOrigin, deleteGame } from '../../../src/lib.js';
+import { json, err, getUser, markStaff, sameOrigin, deleteGame, getUpdate } from '../../../src/lib.js';
 
 export async function onRequestGet({ request, env, params }) {
   const g = await env.DB.prepare(
@@ -27,9 +27,10 @@ export async function onRequestGet({ request, env, params }) {
     myVote = v ? v.value : 0;
   }
   const isOwner = !!user && user.id === g.owner_id;
+  const update = mine ? await getUpdate(env, g.id) : null;
   delete g.owner_id;
   if (!mine) delete g.review_note;
-  return json({ game: g, original, myVote, isOwner, canManage: mine });
+  return json({ game: g, original, myVote, isOwner, canManage: mine, update });
 }
 
 export async function onRequestDelete({ request, env, params }) {

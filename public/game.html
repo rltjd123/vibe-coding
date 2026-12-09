@@ -38,6 +38,7 @@
         <h3>사용 방법</h3><div class="chips" id="gctl" style="margin-bottom:10px"></div><p id="ghow"></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
           <button class="btn ghost hidden" id="remix" type="button">이 앱 고쳐 만들기 (리믹스)</button>
+          <button class="btn hidden" id="upd" type="button">새 버전 올리기</button>
           <button class="btn danger hidden" id="del" type="button">이 앱 지우기</button>
         </div>
       </section>
@@ -105,6 +106,19 @@ async function init() {
   }[game.status];
   if (msg) { n.textContent = msg; n.classList.remove('hidden'); }
   if (d.canManage) $('#del').classList.remove('hidden');
+  if (d.isOwner && game.status !== 'hidden') $('#upd').classList.remove('hidden');
+  // 공개 중인 앱의 새 버전 상태 (올린 사람·운영자에게만)
+  if (d.canManage && (d.update || (game.status === 'approved' && (game.review_note || '').startsWith('새 버전 반려')))) {
+    if (d.update) {
+      n.innerHTML = `새 버전을 검토하고 있어요 (${esc(d.update.at.slice(0, 16).replace('T', ' '))} 올림). 승인되면 지금 버전이 바뀌고, 좋아요·플레이 수·순위표는 그대로 이어져요.
+        <a href="/play/${encodeURIComponent(id)}?next=1" target="_blank" rel="noopener">새 버전 미리 해 보기</a> · <a href="#" id="updCancel">새 버전 취소</a>`;
+      $('#updCancel').onclick = async (e) => {
+        e.preventDefault(); if (!confirm('검토 중인 새 버전을 취소할까요?')) return;
+        try { await api(`/api/games/${id}/update`, { method: 'DELETE' }); location.reload(); } catch (err) { toast(err.message); }
+      };
+    } else n.textContent = game.review_note + ' (지금 공개 중인 버전은 그대로예요)';
+    n.classList.remove('hidden');
+  }
   if (game.allow_remix && game.status === 'approved') $('#remix').classList.remove('hidden');
   if (d.original) {
     const o = d.original, r = $('#remixOf');
@@ -179,6 +193,34 @@ $('#remix').onclick = async () => {
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || '코드를 가져오지 못했어요');
     handOffGame({ name: game.name + ' 리믹스.html', text: await r.text(), remixOf: game.id, remixName: game.name, remixBy: game.nickname });
   } catch (e) { toast(e.message); }
+};
+$('#upd').onclick = () => {
+  const live = game.status === 'approved';
+  const m = openModal(`<h2>새 버전 올리기</h2>
+    <p style="font-size:14px;color:var(--dim);margin:0 0 12px">${live
+      ? '지금 버전은 그대로 공개되고, 운영자가 새 버전을 확인하면 바뀌어요. 주소·좋아요·플레이 수·순위표는 그대로 이어져요.'
+      : '앱 파일을 바로 바꾸고, 다시 검토 대기로 들어가요.'}</p>
+    <label class="lbl" for="uf">새 앱 파일 (HTML, 5MB까지)</label>
+    <input class="fld" id="uf" type="file" accept=".html,.htm,text/html">
+    <label class="lbl" for="un" style="margin-top:10px">무엇이 바뀌었나요? (선택, 운영자에게 보여요)</label>
+    <textarea class="fld" id="un" rows="2" maxlength="200" style="resize:none" placeholder="예: 보스 5종 추가, 난이도 조정"></textarea>
+    <label class="chk" style="border:0;padding:10px 0 0"><input type="checkbox" id="uc"><span><b><em>[필수]</em> 새 버전도 처음 올릴 때 동의한 내용을 지켜요</b>
+      <small>직접 만들었거나 쓸 권리가 있는 것만 넣고, 광고·결제·개인정보 수집·위험한 코드를 넣지 않아요.</small></span></label>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" id="ux">취소</button><button class="btn" type="button" id="us">올리기</button></div>`);
+  $('#ux', m).onclick = closeModal;
+  $('#us', m).onclick = async () => {
+    const f = $('#uf', m).files[0];
+    if (!f) return toast('새 앱 파일을 골라 주세요');
+    if (!$('#uc', m).checked) return toast('필수 항목에 동의해 주세요');
+    const btn = $('#us', m); btn.disabled = true; btn.textContent = '올리는 중…';
+    const fd = new FormData();
+    fd.append('file', f); fd.append('note', $('#un', m).value.trim()); fd.append('consent', '1');
+    try {
+      const r = await api(`/api/games/${id}/update`, { method: 'POST', body: fd });
+      closeModal(); toast(r.mode === 'review' ? '새 버전을 올렸어요. 검토가 끝나면 바뀌어요' : '앱 파일을 바꿨어요. 다시 검토 대기로 들어가요');
+      setTimeout(() => location.reload(), 900);
+    } catch (e) { toast(e.message); btn.disabled = false; btn.textContent = '올리기'; }
+  };
 };
 $('#del').onclick = async () => {
   if (!confirm('이 앱을 지울까요? 지우면 되돌릴 수 없어요.')) return;
