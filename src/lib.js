@@ -149,10 +149,27 @@ export const files = (env) => ({
     if (env.BUCKET) return env.BUCKET.delete(keys);
     for (const k of keys) await env.KV.delete(k);
   },
+  async list(prefix) {
+    if (env.BUCKET) { const r = await env.BUCKET.list({ prefix, limit: 1000 }); return r.objects.map((o) => o.key); }
+    const r = await env.KV.list({ prefix, limit: 1000 }); return r.keys.map((k) => k.name);
+  },
 });
 
+// ── 앱 업데이트: 공개 중인 앱의 새 버전은 검토가 끝날 때까지 updates/ 에 따로 둔다 ──
+// (데이터베이스 표를 바꾸지 않아도 되도록 파일 저장소만 쓴다)
+export const updateKeys = (id) => ({ html: `updates/${id}.html`, meta: `updates/${id}.json` });
+export async function getUpdate(env, id) {
+  const t = await files(env).text(updateKeys(id).meta);
+  if (!t) return null;
+  try { return JSON.parse(t); } catch { return null; }
+}
+export async function clearUpdate(env, id) {
+  const k = updateKeys(id);
+  await files(env).del([k.html, k.meta]);
+}
+
 export async function deleteGame(env, id) {
-  await files(env).del([`games/${id}.html`, `logos/${id}`]);
+  await files(env).del([`games/${id}.html`, `logos/${id}`, `updates/${id}.html`, `updates/${id}.json`]);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM votes WHERE game_id = ?').bind(id),
     env.DB.prepare('DELETE FROM scores WHERE game_id = ?').bind(id),
