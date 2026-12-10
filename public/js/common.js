@@ -25,16 +25,48 @@ function logoHtml() {
   return `<a class="brand" href="/" aria-label="홈"><span class="mark"><img src="/img/hb/logo.webp" alt="" width="34" height="34"></span><span class="name" data-site></span></a>`;
 }
 
+const SNS = {
+  ig: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+  yt: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>',
+  mail: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
+  menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+};
+
+// 맨 위 상단 바: 모든 화면에 같은 모양으로 붙는다. 인스타·유튜브·챌린지 버튼은 config.js 에 주소가 있을 때만 보인다.
 function renderHeader() {
-  const el = $('#hdr');
-  if (el) {
-    el.innerHTML = `<nav class="nav" aria-label="주 메뉴">${logoHtml()}
-      <a class="navi" href="/?tab=new">${ICON.fresh}방금 올라온 앱</a>
-      <a class="navi" href="/?tab=played">${ICON.played}내가 써 본 앱</a>
-      <a class="navi" href="/?tab=search">${ICON.search}찾기</a>
-      <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><img src="/img/hb/icon-nav-login.webp" alt="" width="44" height="44"></a></nav>`;
-    $('#meBtn').addEventListener('click', (e) => { if (!App.me) { e.preventDefault(); openLogin(); } });
-  }
+  const old = $('#topbar'); if (old) old.remove();
+  const here = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  const tab = new URLSearchParams(location.search).get('tab');
+  const on = (path, t) => ((here === path && (!t || tab === t)) ? ' aria-current="page"' : '');
+  const bar = document.createElement('div');
+  bar.id = 'topbar'; bar.className = 'topbar';
+  bar.innerHTML = `<div class="tb-in">
+    ${logoHtml()}
+    <nav class="tb-menu" id="tbMenu" aria-label="주 메뉴">
+      <a href="/#drop"${here === '/' && !tab ? ' aria-current="page"' : ''}>앱 올리기</a>
+      <a href="/?tab=new"${on('/', 'new')}>둘러보기</a>
+      <a href="/?tab=played"${on('/', 'played')}>내가 써 본 앱</a>
+      <a href="/community"${on('/community')}>광장</a>
+      <a href="/notes"${on('/notes')}>라우드 노트</a>
+      <a href="/contact"${on('/contact')}>문의</a>
+      ${CFG.INSTAGRAM_URL ? `<a class="tb-m" href="${esc(CFG.INSTAGRAM_URL)}" target="_blank" rel="noopener">인스타그램 ↗</a>` : ''}
+      ${CFG.YOUTUBE_URL ? `<a class="tb-m" href="${esc(CFG.YOUTUBE_URL)}" target="_blank" rel="noopener">유튜브 ↗</a>` : ''}
+    </nav>
+    <div class="tb-right">
+      <a class="tb-ico" href="/?tab=search" aria-label="앱 찾기">${ICON.search}</a>
+      ${CFG.INSTAGRAM_URL ? `<a class="tb-ico" href="${esc(CFG.INSTAGRAM_URL)}" target="_blank" rel="noopener" aria-label="인스타그램">${SNS.ig}</a>` : ''}
+      ${CFG.YOUTUBE_URL ? `<a class="tb-ico" href="${esc(CFG.YOUTUBE_URL)}" target="_blank" rel="noopener" aria-label="유튜브">${SNS.yt}</a>` : ''}
+      <a class="tb-ico" href="mailto:${esc(CFG.CONTACT_EMAIL)}" aria-label="메일 보내기">${SNS.mail}</a>
+      ${CFG.CHALLENGE_URL ? `<a class="tb-cta" href="${esc(CFG.CHALLENGE_URL)}" target="_blank" rel="noopener">${esc(CFG.CHALLENGE_TEXT || '바이브코딩 챌린지')}</a>` : ''}
+      <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><img src="/img/hb/icon-nav-login.webp" alt="" width="40" height="40"></a>
+      <button class="tb-ico tb-burger" type="button" id="tbBurger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="tbMenu">${SNS.menu}</button>
+    </div></div>`;
+  document.body.prepend(bar);
+  $('#meBtn').addEventListener('click', (e) => { if (!App.me) { e.preventDefault(); openLogin(); } });
+  $('#tbBurger').addEventListener('click', () => {
+    const open = bar.classList.toggle('open');
+    $('#tbBurger').setAttribute('aria-expanded', String(open));
+  });
   const f = $('#ftr');
   if (f) f.innerHTML = `<a href="/terms">이용약관</a><a href="/policy">운영 정책</a><a href="/privacy"><b>개인정보처리방침</b></a>
     <span>운영: <span data-op></span> · 문의: <span data-mail></span></span>`;
