@@ -142,6 +142,19 @@ async function load(q) {
   });
 })();
 
+// 대표 앱 칸의 폭을 양옆 카드의 바깥 끝(3D로 기울어진 실제 보이는 위치)에 맞춘다
+function fitFeat() {
+  const feat = $('#feat'), trio = $('.hb-trio');
+  if (!feat || !trio) return;
+  feat.style.width = '';
+  let L = Infinity, R = -Infinity;
+  for (const el of trio.children) { const b = el.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
+  if (R > L) feat.style.width = Math.round(R - L) + 'px';
+}
+addEventListener('resize', fitFeat);
+document.querySelectorAll('.hb-door').forEach((d) => d.addEventListener('animationend', fitFeat));
+document.fonts?.ready.then(fitFeat);
+
 // 대표 앱: config.js 의 FEATURED_ID 가 있으면 그 앱, 없으면 가장 많이 실행된 앱
 (async function () {
   let g = null;
@@ -175,6 +188,7 @@ async function load(q) {
     view.insertAdjacentHTML('afterbegin', g.has_logo ? `<img class="hb-feat-logo" src="/logo/${encodeURIComponent(g.id)}" alt="">` : `<span class="hb-feat-ini" aria-hidden="true">${esc([...g.name][0] || '?')}</span>`);
   }
   $('#feat').classList.remove('hidden');
+  fitFeat();
 })();
 
 // 양옆 입구 카드: 최근 글 제목 5개 (좁은 화면은 3개)
