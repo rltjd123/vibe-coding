@@ -7,7 +7,8 @@
 <meta name="description" content="게임, 도구, 무엇이든. 바이브코딩으로 만든 앱을 파일 하나로 올리고, 다른 사람이 만든 앱을 바로 써 보세요.">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/hb/favicon-32.png">
 <link rel="apple-touch-icon" href="/img/hb/apple-touch-icon.png">
-<link rel="preload" as="image" href="/img/hb/sky-nebula.webp">
+<link rel="preload" as="image" href="/img/hb/sky-hq.webp" media="(min-width:721px)">
+<link rel="preload" as="image" href="/img/hb/sky-hq-m.webp" media="(max-width:720px)">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script>
@@ -16,9 +17,7 @@
 </head>
 <body>
 <div class="hb-hero" id="hero">
-  <div class="hb-layer" data-depth="0"><img class="hb-bg" src="/img/hb/sky-nebula.webp" alt=""></div>
-  <div class="hb-layer hb-stars" data-depth="6"><img class="hb-bg" src="/img/hb/stars.webp" alt="" loading="lazy"></div>
-  <div class="hb-layer" data-depth="40"><div class="hb-eq" aria-hidden="true"></div><img class="hb-bg" src="/img/hb/hills.webp" alt=""></div>
+  <div class="hb-layer" data-depth="6"><picture><source media="(max-width:720px)" srcset="/img/hb/sky-hq-m.webp"><img class="hb-bg hb-sky-hq" src="/img/hb/sky-hq.webp" alt=""></picture></div>
   <div class="hb-shade"></div>
   <svg class="hb-canopy" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
     <g fill="#0A0B1E" fill-opacity=".9"><polygon points="300,0 322,0 262,560 236,560"/><polygon points="1140,0 1118,0 1178,560 1204,560"/></g>
@@ -29,7 +28,6 @@
   <nav class="hb-fly" id="fly" aria-label="행성으로 이동"></nav>
   <div class="hb-inner">
     <header id="hdr"></header>
-    <span class="hb-kicker">LOUD · 탐사선</span>
     <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
     <p class="hb-lead">행성을 눌러 앱을 찾아가거나, 아래 칸에 내 앱을 올려 보세요.</p>
     <div class="hb-trio">
@@ -125,7 +123,7 @@ async function load(q) {
 }
 // 첫 화면: 이퀄라이저 막대, 마우스를 따라 움직이는 배경
 (function () {
-  const eq = $('.hb-eq');
+  const eq = $('.hb-eq') || document.createElement('div');
   [30, 54, 80, 110, 66, 96, 128, 84, 58, 100, 70, 42, 26, 48].forEach((h, i) => {
     const b = document.createElement('i'); b.style.setProperty('--h', h); b.style.setProperty('--i', i); eq.appendChild(b);
   });
