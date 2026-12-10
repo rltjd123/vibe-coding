@@ -19,25 +19,20 @@
   <div class="hb-layer" data-depth="0"><img class="hb-bg" src="/img/hb/sky-nebula.webp" alt=""></div>
   <div class="hb-layer hb-stars" data-depth="6"><img class="hb-bg" src="/img/hb/stars.webp" alt="" loading="lazy"></div>
   <div class="hb-layer" data-depth="12"><img class="hb-bg hb-waves" src="/img/hb/soundwaves.webp" alt="" loading="lazy"></div>
-  <div class="hb-layer" data-depth="26">
-    <img class="hb-fl" style="left:3%;top:9%;width:clamp(90px,10vw,170px)" src="/img/hb/float-window.webp" alt="">
-    <img class="hb-fl" style="left:27%;top:80%;width:clamp(60px,6vw,100px);animation-delay:-1.3s" src="/img/hb/float-code.webp" alt="">
-    <img class="hb-fl" style="left:63%;top:76%;width:clamp(34px,3.4vw,56px);animation-delay:-2.6s" src="/img/hb/float-cube.webp" alt="">
-    <img class="hb-fl" style="left:23%;top:19%;width:clamp(32px,3.2vw,52px);animation-delay:-3.9s" src="/img/hb/float-orb.webp" alt="">
-    <img class="hb-fl" style="left:70%;top:79%;width:clamp(64px,6.5vw,110px);animation-delay:-5.2s" src="/img/hb/float-play.webp" alt="">
-    <img class="hb-fl" style="left:86%;top:8%;width:clamp(64px,7vw,120px);animation-delay:-6.5s" src="/img/hb/float-spark.webp" alt="">
-  </div>
   <div class="hb-layer" data-depth="40"><div class="hb-eq" aria-hidden="true"></div><img class="hb-bg" src="/img/hb/hills.webp" alt=""></div>
   <div class="hb-shade"></div>
+  <svg class="hb-canopy" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="#0A0B1E" fill-opacity=".9"><polygon points="300,0 322,0 262,560 236,560"/><polygon points="1140,0 1118,0 1178,560 1204,560"/></g>
+    <g fill="#3C4192" fill-opacity=".8"><polygon points="322,0 327,0 268,560 262,560"/><polygon points="1118,0 1113,0 1172,560 1178,560"/></g>
+    <g fill="#fff" fill-opacity=".045"><polygon points="520,0 610,0 420,560 330,560"/><polygon points="650,0 672,0 482,560 460,560"/><polygon points="1240,0 1296,0 1400,560 1344,560"/></g>
+    <path d="M380 540 Q720 450 1060 540" fill="none" stroke="#5FE1FF" stroke-opacity=".3" stroke-width="1.5"/>
+  </svg>
+  <nav class="hb-fly" id="fly" aria-label="행성으로 이동"></nav>
   <div class="hb-inner">
     <header id="hdr"></header>
-    <div class="hb-orbit" id="orbit" role="region" aria-roledescription="회전 목록" aria-label="라우드에서 만들 수 있는 것">
-      <div class="hb-orbit-ring" aria-hidden="true"></div>
-      <button class="hb-orbit-btn hb-orbit-prev" type="button" aria-label="이전">‹</button>
-      <button class="hb-orbit-btn hb-orbit-next" type="button" aria-label="다음">›</button>
-    </div>
+    <span class="hb-kicker">LOUD · 탐사선</span>
     <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
-    <p class="hb-lead">코딩 몰라도 괜찮아요. 파일 하나 올리면 바로 링크가 생겨요.</p>
+    <p class="hb-lead">행성을 눌러 앱을 찾아가거나, 아래 칸에 내 앱을 올려 보세요.</p>
     <div class="hb-trio">
       <a class="hb-door hb-door-l" href="/community">
         <span class="hb-door-top"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="40" height="40"><span><small>유저 커뮤니티</small><b>광장</b></span></span>
@@ -148,77 +143,35 @@ async function load(q) {
   });
 })();
 
-// 행성 궤도: 앞(아래쪽)에 있는 행성이 크게 보이고, 밀거나 화살표로 돌린다. 가만히 두면 천천히 돈다.
+// 떠다니는 행성: config.js 의 ORBIT 목록. 행성마다 제자리에서 천천히 떠다니고, 누르면 그곳으로 간다.
 (function () {
-  const box = $('#orbit'); if (!box) return;
-  // 행성 목록은 config.js 의 ORBIT 에서 온다 (게임 분류 · 릴스 · 뉴스 등 무엇이든)
-  const items = (CFG.ORBIT || []).slice(0, 8);
-  if (items.length < 3) { box.remove(); return; }
-  const prevBtn = box.querySelector('.hb-orbit-prev');
-  items.forEach((it) => {
-    const a = document.createElement('a');
-    a.className = 'hb-pl'; a.href = it.url || '#'; a.draggable = false;
-    if (/^https?:/.test(it.url || '') && !it.url.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.style.setProperty('--glow', it.glow || 'rgba(59,91,219,.45)');
-    a.innerHTML = `<span class="hb-pl-ball"><img src="${esc(it.img)}" alt="" draggable="false"></span><figcaption>${esc(it.label)}</figcaption>`;
-    box.insertBefore(a, prevBtn);
-  });
-  const pls = [...box.querySelectorAll('.hb-pl')], n = pls.length, step = (Math.PI * 2) / n;
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let ang = 0, target = 0, raf = 0, idle = 0;
-  function layout() {
-    const w = box.clientWidth, h = box.clientHeight, fh = pls[0].offsetHeight;
-    const yF = h - fh, yB = -fh * 0.22;                 // 맨 앞 행성은 칸 아래에 딱 붙고, 맨 뒤는 위로
-    const rx = Math.min(w * 0.40, 380), ry = (yF - yB) / 2, cy = (yF + yB) / 2;
-    const ring = box.querySelector('.hb-orbit-ring');
-    ring.style.cssText = `left:${w / 2 - rx}px;width:${rx * 2}px;top:${yB + fh * 0.45}px;height:${yF - yB}px`;
-    let best = -2, front = null;
-    pls.forEach((p, i) => {
-      const t = ang + i * step + Math.PI / 2;          // i=0 이 맨 앞(아래)
-      const x = Math.cos(t) * rx, depth = Math.sin(t);  // 1 = 앞, -1 = 뒤
-      const y = cy + depth * ry;
-      const sc = 0.45 + 0.55 * ((depth + 1) / 2);
-      p.style.transform = `translate(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px) scale(${sc.toFixed(3)})`;
-      p.style.zIndex = String(Math.round((depth + 1) * 10));
-      p.style.opacity = (0.45 + 0.55 * ((depth + 1) / 2)).toFixed(2);
-      p.querySelector('figcaption').style.opacity = depth > 0.6 ? 1 : 0;
-      if (depth > best) { best = depth; front = p; }
+  const box = $('#fly'); if (!box) return;
+  const items = (CFG.ORBIT || []).slice(0, 6);
+  // 자리 [가로%, 세로px, 크기px] — 넓은 화면 / 휴대폰
+  const WIDE = [[22, 236, 132], [9, 48, 88], [8, 300, 78], [77, 290, 96], [90, 70, 116], [62, 36, 64]];
+  const NARROW = [[50, 26, 96], [12, 56, 60], [88, 50, 64], [16, 166, 52], [86, 172, 56], [50, 300, 0]];
+  function place() {
+    const S = innerWidth > 900 ? WIDE : NARROW;
+    [...box.children].forEach((a, i) => {
+      const [x, y, z] = S[i] || [0, 0, 0];
+      a.hidden = !z;
+      a.style.left = `calc(${x}% - ${z / 2}px)`; a.style.top = y + 'px';
+      a.querySelector('.hb-fb').style.width = a.querySelector('.hb-fb').style.height = z + 'px';
     });
-    pls.forEach((p) => p.classList.toggle('front', p === front));
   }
-  function tick() {
-    ang += (target - ang) * 0.12;
-    layout();
-    raf = Math.abs(target - ang) > 0.001 ? requestAnimationFrame(tick) : 0;
-  }
-  function go(d) { target = Math.round(target / step) * step + d * step; if (!raf) raf = requestAnimationFrame(tick); }
-  box.querySelector('.hb-orbit-prev').addEventListener('click', () => { go(1); pause(); });
-  box.querySelector('.hb-orbit-next').addEventListener('click', () => { go(-1); pause(); });
-  // 끌어서 돌리기 (마우스·터치)
-  // 6px 넘게 움직여야 끌기로 보고, 그 전에는 행성 누르기로 둔다
-  let sx = null, sa = 0, dragging = false, dragged = false;
-  box.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; sx = e.clientX; sa = target; dragging = false; dragged = false; });
-  box.addEventListener('pointermove', (e) => {
-    if (sx == null) return;
-    if (!dragging && Math.abs(e.clientX - sx) > 6) { dragging = dragged = true; box.classList.add('drag'); box.setPointerCapture(e.pointerId); pause(); }
-    if (dragging) { target = sa + (e.clientX - sx) / (box.clientWidth * 0.4) * 1.2; if (!raf) raf = requestAnimationFrame(tick); }
+  items.forEach((it, i) => {
+    const a = document.createElement('a');
+    a.className = 'hb-fp' + (i === 0 ? ' hot' : '');
+    a.href = it.url || '#';
+    if (/^https?:/.test(it.url || '') && !it.url.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.style.setProperty('--g', it.glow || 'rgba(59,91,219,.45)');
+    a.style.setProperty('--d', (-i * 1.7) + 's');
+    a.style.setProperty('--t', (6 + (i % 3) * 1.4) + 's');
+    a.innerHTML = `<span class="hb-fb"><img src="${esc(it.img)}" alt="" draggable="false"></span><span class="hb-ft">${esc(it.label)}</span><span class="hb-lock" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+    a.addEventListener('mouseenter', () => { box.querySelectorAll('.hb-fp').forEach((x) => x.classList.toggle('hot', x === a)); });
+    box.appendChild(a);
   });
-  const end = () => { if (sx == null) return; sx = null; if (dragging) { dragging = false; box.classList.remove('drag'); go(0); } };
-  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-  pls.forEach((p, i) => p.addEventListener('click', (e) => {
-    if (dragged) { e.preventDefault(); dragged = false; return; }          // 끌다가 놓은 것
-    if (p.classList.contains('front')) return;                              // 앞 행성: 링크로 이동
-    e.preventDefault();                                                     // 뒤 행성: 앞으로 돌려 온다
-    let d = (-i * step - target) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
-    target += d; if (!raf) raf = requestAnimationFrame(tick); pause();
-  }));
-  // 자동 회전: 4초마다 한 칸. 손대면 8초 쉬었다가 다시.
-  function pause() { clearInterval(idle); idle = 0; setTimeout(auto, 8000); }
-  function auto() { if (still || idle) return; idle = setInterval(() => { if (!document.hidden) go(-1); }, 4000); }
-  box.addEventListener('mouseenter', () => { clearInterval(idle); idle = 0; });
-  box.addEventListener('mouseleave', auto);
-  addEventListener('resize', layout);
-  layout(); auto();
+  place(); addEventListener('resize', place);
 })();
 
 // 대표 앱 칸의 폭을 양옆 카드의 바깥 끝(3D로 기울어진 실제 보이는 위치)에 맞춘다
