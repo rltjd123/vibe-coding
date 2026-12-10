@@ -5,22 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI로 만든 앱, 올리고 같이 써 보기</title>
 <meta name="description" content="게임, 도구, 무엇이든. 바이브코딩으로 만든 앱을 파일 하나로 올리고, 다른 사람이 만든 앱을 바로 써 보세요.">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/hb/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/hb/apple-touch-icon.png">
+<link rel="preload" as="image" href="/img/hb/sky.webp">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <header id="hdr"></header>
+<div class="hb-hero" id="hero">
+  <div class="hb-layer" data-depth="0"><img class="hb-bg" src="/img/hb/sky.webp" alt=""></div>
+  <div class="hb-layer hb-stars" data-depth="6"><img class="hb-bg" src="/img/hb/stars.webp" alt="" loading="lazy"></div>
+  <div class="hb-layer" data-depth="12"><img class="hb-bg hb-waves" src="/img/hb/soundwaves.webp" alt="" loading="lazy"></div>
+  <div class="hb-layer" data-depth="26">
+    <img class="hb-fl" style="left:5%;top:30%;width:clamp(110px,14vw,230px)" src="/img/hb/float-window.webp" alt="">
+    <img class="hb-fl" style="left:11%;top:66%;width:clamp(76px,8.5vw,140px);animation-delay:-1.3s" src="/img/hb/float-code.webp" alt="">
+    <img class="hb-fl" style="left:63%;top:76%;width:clamp(34px,3.4vw,56px);animation-delay:-2.6s" src="/img/hb/float-cube.webp" alt="">
+    <img class="hb-fl" style="left:23%;top:19%;width:clamp(32px,3.2vw,52px);animation-delay:-3.9s" src="/img/hb/float-orb.webp" alt="">
+    <img class="hb-fl" style="left:83%;top:57%;width:clamp(84px,9.5vw,160px);animation-delay:-5.2s" src="/img/hb/float-play.webp" alt="">
+    <img class="hb-fl" style="left:78%;top:14%;width:clamp(74px,8vw,130px);animation-delay:-6.5s" src="/img/hb/float-spark.webp" alt="">
+  </div>
+  <div class="hb-layer" data-depth="40"><div class="hb-eq" aria-hidden="true"></div><img class="hb-bg" src="/img/hb/hills.webp" alt=""></div>
+  <div class="hb-shade"></div>
+  <div class="hb-inner">
+    <header id="hdr"></header>
+    <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
+    <p class="hb-lead">코딩 몰라도 괜찮아요. 파일 하나 올리면 바로 링크가 생겨요.</p>
+    <section class="hb-drop" id="drop" aria-label="앱 올리기">
+      <img src="/img/hb/icon-step2-upload.webp" alt="" width="56" height="56">
+      <h2>만든 앱 파일을 여기에 끌어다 놓으세요</h2>
+      <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 앱 링크가 생겨요</p>
+      <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
+      <label class="hb-go" for="file">파일 골라 올리기 →</label>
+      <p class="hb-sub"><button type="button" class="linkbtn" id="paste">코드를 복사해 왔다면? 붙여넣기로 올리기</button> · <a href="/policy#make">AI로 만드는 법 보기</a></p>
+    </section>
+  </div>
+</div>
 
-  <section class="drop" id="drop" aria-label="앱 올리기">
-    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F4F5FB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-    <h2>만든 앱 파일을 여기에 끌어다 놓으세요</h2>
-    <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 앱 링크가 생겨요</p>
-    <p><button type="button" class="linkbtn" id="paste">코드를 복사해 왔다면? 붙여넣기로 올리기</button> · <a href="/policy#make">AI로 만드는 법 보기</a></p>
-    <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
-    <label class="btn go" for="file">앱 올리기 →</label>
-  </section>
+<div class="wrap">
 
   <div class="promo hidden" id="promo"><a id="promoLink" target="_blank" rel="noopener"></a><button type="button" id="promoX" aria-label="안내 닫기">×</button></div>
 
@@ -35,6 +58,15 @@
     </div>
     <div class="games" id="grid"></div>
     <div class="empty hidden" id="empty"></div>
+  </section>
+
+  <section aria-label="만드는 순서">
+    <h2 class="hb-h2">이렇게 만들어요</h2>
+    <div class="hb-steps">
+      <div class="hb-step"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="64" height="64"><div><b>1. AI에게 시키기</b><span>ChatGPT나 Claude에 만들고 싶은 앱을 말하고 HTML 파일로 받기</span></div></div>
+      <div class="hb-step"><img src="/img/hb/icon-step2-upload.webp" alt="" width="64" height="64"><div><b>2. 파일 올리기</b><span>맨 위 칸에 HTML 파일 하나를 끌어다 놓기</span></div></div>
+      <div class="hb-step"><img src="/img/hb/icon-step3-share.webp" alt="" width="64" height="64"><div><b>3. 링크 공유</b><span>바로 생긴 내 앱 링크를 친구에게 보내기</span></div></div>
+    </div>
   </section>
 </div>
 <footer id="ftr"></footer>
@@ -65,6 +97,25 @@ async function load(q) {
     show(d.games, '아직 올라온 앱이 없어요. 첫 앱을 올려 보세요!');
   } catch (e) { show([], e.message); }
 }
+// 첫 화면: 이퀄라이저 막대, 마우스를 따라 움직이는 배경
+(function () {
+  const eq = $('.hb-eq');
+  [30, 54, 80, 110, 66, 96, 128, 84, 58, 100, 70, 42, 26, 48].forEach((h, i) => {
+    const b = document.createElement('i'); b.style.setProperty('--h', h); b.style.setProperty('--i', i); eq.appendChild(b);
+  });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(hover: none)').matches) return;
+  const layers = [...document.querySelectorAll('.hb-layer')];
+  let raf = 0;
+  addEventListener('pointermove', (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+      layers.forEach((l) => { const d = +l.dataset.depth; l.style.transform = `translate(${-x * d}px,${-y * d * 0.6}px)`; });
+    });
+  });
+})();
+
 $('#searchForm').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value.trim()); });
 load();
 

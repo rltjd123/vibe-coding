@@ -22,7 +22,7 @@ const ICON = {
 };
 
 function logoHtml() {
-  return `<a class="brand" href="/" aria-label="홈"><span class="mark">${ICON.logo}</span><span class="name" data-site></span></a>`;
+  return `<a class="brand" href="/" aria-label="홈"><span class="mark"><img src="/img/hb/logo.webp" alt="" width="34" height="34"></span><span class="name" data-site></span></a>`;
 }
 
 function renderHeader() {
@@ -32,7 +32,7 @@ function renderHeader() {
       <a class="navi" href="/?tab=new">${ICON.fresh}방금 올라온 앱</a>
       <a class="navi" href="/?tab=played">${ICON.played}내가 써 본 앱</a>
       <a class="navi" href="/?tab=search">${ICON.search}찾기</a>
-      <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><span>${ICON.user}</span></a></nav>`;
+      <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><img src="/img/hb/icon-nav-login.webp" alt="" width="44" height="44"></a></nav>`;
     $('#meBtn').addEventListener('click', (e) => { if (!App.me) { e.preventDefault(); openLogin(); } });
   }
   const f = $('#ftr');
