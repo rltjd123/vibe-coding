@@ -33,11 +33,6 @@
     <header id="hdr"></header>
     <div class="hb-orbit" id="orbit" role="region" aria-roledescription="회전 목록" aria-label="라우드에서 만들 수 있는 것">
       <div class="hb-orbit-ring" aria-hidden="true"></div>
-      <figure class="hb-pl" style="--glow:rgba(76,201,240,.5)"><span class="hb-pl-ball"><img src="/img/hb/show-game.webp" alt="" width="384" height="264" draggable="false"></span><figcaption>게임</figcaption></figure>
-      <figure class="hb-pl" style="--glow:rgba(140,90,230,.55)"><span class="hb-pl-ball"><img src="/img/hb/show-quiz.webp" alt="" width="384" height="264" draggable="false"></span><figcaption>퀴즈 · 공부</figcaption></figure>
-      <figure class="hb-pl" style="--glow:rgba(46,196,120,.5)"><span class="hb-pl-ball"><img src="/img/hb/show-tool.webp" alt="" width="384" height="264" draggable="false"></span><figcaption>생활 도구</figcaption></figure>
-      <figure class="hb-pl" style="--glow:rgba(230,57,70,.5)"><span class="hb-pl-ball"><img src="/img/hb/show-draw.webp" alt="" width="384" height="264" draggable="false"></span><figcaption>그림판</figcaption></figure>
-      <figure class="hb-pl" style="--glow:rgba(255,210,63,.5)"><span class="hb-pl-ball"><img src="/img/hb/show-music.webp" alt="" width="384" height="264" draggable="false"></span><figcaption>음악</figcaption></figure>
       <button class="hb-orbit-btn hb-orbit-prev" type="button" aria-label="이전">‹</button>
       <button class="hb-orbit-btn hb-orbit-next" type="button" aria-label="다음">›</button>
     </div>
@@ -156,6 +151,18 @@ async function load(q) {
 // 행성 궤도: 앞(아래쪽)에 있는 행성이 크게 보이고, 밀거나 화살표로 돌린다. 가만히 두면 천천히 돈다.
 (function () {
   const box = $('#orbit'); if (!box) return;
+  // 행성 목록은 config.js 의 ORBIT 에서 온다 (게임 분류 · 릴스 · 뉴스 등 무엇이든)
+  const items = (CFG.ORBIT || []).slice(0, 8);
+  if (items.length < 3) { box.remove(); return; }
+  const prevBtn = box.querySelector('.hb-orbit-prev');
+  items.forEach((it) => {
+    const a = document.createElement('a');
+    a.className = 'hb-pl'; a.href = it.url || '#'; a.draggable = false;
+    if (/^https?:/.test(it.url || '') && !it.url.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.style.setProperty('--glow', it.glow || 'rgba(59,91,219,.45)');
+    a.innerHTML = `<span class="hb-pl-ball"><img src="${esc(it.img)}" alt="" draggable="false"></span><figcaption>${esc(it.label)}</figcaption>`;
+    box.insertBefore(a, prevBtn);
+  });
   const pls = [...box.querySelectorAll('.hb-pl')], n = pls.length, step = (Math.PI * 2) / n;
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let ang = 0, target = 0, raf = 0, idle = 0;
@@ -188,11 +195,23 @@ async function load(q) {
   box.querySelector('.hb-orbit-prev').addEventListener('click', () => { go(1); pause(); });
   box.querySelector('.hb-orbit-next').addEventListener('click', () => { go(-1); pause(); });
   // 끌어서 돌리기 (마우스·터치)
-  let sx = null, sa = 0;
-  box.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; sx = e.clientX; sa = target; box.classList.add('drag'); box.setPointerCapture(e.pointerId); pause(); });
-  box.addEventListener('pointermove', (e) => { if (sx == null) return; target = sa + (e.clientX - sx) / (box.clientWidth * 0.4) * 1.2; if (!raf) raf = requestAnimationFrame(tick); });
-  const end = () => { if (sx == null) return; sx = null; box.classList.remove('drag'); go(0); };
+  // 6px 넘게 움직여야 끌기로 보고, 그 전에는 행성 누르기로 둔다
+  let sx = null, sa = 0, dragging = false, dragged = false;
+  box.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; sx = e.clientX; sa = target; dragging = false; dragged = false; });
+  box.addEventListener('pointermove', (e) => {
+    if (sx == null) return;
+    if (!dragging && Math.abs(e.clientX - sx) > 6) { dragging = dragged = true; box.classList.add('drag'); box.setPointerCapture(e.pointerId); pause(); }
+    if (dragging) { target = sa + (e.clientX - sx) / (box.clientWidth * 0.4) * 1.2; if (!raf) raf = requestAnimationFrame(tick); }
+  });
+  const end = () => { if (sx == null) return; sx = null; if (dragging) { dragging = false; box.classList.remove('drag'); go(0); } };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  pls.forEach((p, i) => p.addEventListener('click', (e) => {
+    if (dragged) { e.preventDefault(); dragged = false; return; }          // 끌다가 놓은 것
+    if (p.classList.contains('front')) return;                              // 앞 행성: 링크로 이동
+    e.preventDefault();                                                     // 뒤 행성: 앞으로 돌려 온다
+    let d = (-i * step - target) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+    target += d; if (!raf) raf = requestAnimationFrame(tick); pause();
+  }));
   // 자동 회전: 4초마다 한 칸. 손대면 8초 쉬었다가 다시.
   function pause() { clearInterval(idle); idle = 0; setTimeout(auto, 8000); }
   function auto() { if (still || idle) return; idle = setInterval(() => { if (!document.hidden) go(-1); }, 4000); }
@@ -267,7 +286,9 @@ api('/api/stats').then((d) => {
 });
 
 $('#searchForm').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value.trim()); });
-load();
+const q0 = new URLSearchParams(location.search).get('q') || '';
+if (q0 && $('#q')) $('#q').value = q0;
+load(q0);
 
 // 안내 배너: 운영자가 config.js 에 채운 경우에만 보이고, 닫으면 같은 문구는 다시 안 뜬다
 (function () {
