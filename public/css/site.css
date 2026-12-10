@@ -292,8 +292,7 @@ footer a{color:#C9CCE6}
   .hb-door{position:relative;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .15s;translate:none}
   .hb-door-l{transform-origin:right center;transform:rotateY(24deg);animation:hbunfoldL 1s cubic-bezier(.2,.8,.2,1) both}
   .hb-door-r{transform-origin:left center;transform:rotateY(-24deg);animation:hbunfoldR 1s cubic-bezier(.2,.8,.2,1) both}
-  .hb-door-l:hover{transform:rotateY(14deg)}
-  .hb-door-r:hover{transform:rotateY(-14deg)}
+  .hb-door:hover{filter:brightness(1.12)}
   .hb-door:hover{translate:none}
   /* 빛 반사: 접힌 쪽이 조금 더 밝다 */
   .hb-door::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -309,7 +308,7 @@ footer a{color:#C9CCE6}
 @media (prefers-reduced-motion:reduce){.hb-door-l,.hb-door-r{animation:none}}
 
 /* ── 첫 화면 대표 앱 (양옆 카드 아래, 언덕 위) ── */
-.hb-feat{width:min(1000px,100%);margin-top:30px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-radius:18px;overflow:hidden;background:rgba(20,22,46,.94);border:3px solid var(--line);box-shadow:0 8px 0 #05061A,0 0 40px rgba(255,210,63,.12)}
+.hb-feat{width:min(1000px,100%);max-width:100%;box-sizing:border-box;margin-top:30px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-radius:18px;overflow:hidden;background:rgba(20,22,46,.94);border:3px solid var(--line);box-shadow:0 8px 0 #05061A,0 0 40px rgba(255,210,63,.12)}
 .hb-feat-view{position:relative;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0B0C1C}
 .hb-feat-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#0B0C1C}
 .hb-feat-view::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,12,28,.55));transition:background .2s}
