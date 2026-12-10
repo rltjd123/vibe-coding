@@ -32,26 +32,18 @@
     <header id="hdr"></header>
     <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
     <p class="hb-lead">코딩 몰라도 괜찮아요. 파일 하나 올리면 바로 링크가 생겨요.</p>
-    <form class="hb-box" id="ideaForm">
-      <label class="vh" for="idea">만들고 싶은 앱</label>
-      <textarea id="idea" maxlength="300" placeholder="만들고 싶은 앱을 적어 보세요. 예: 30초 동안 푸는 구구단 퀴즈"></textarea>
-      <div class="hb-row"><span class="hb-pill">ChatGPT · Claude용</span><button class="hb-go" type="submit">명령문 만들기 →</button></div>
-    </form>
-    <p class="hb-hint">적은 내용을 AI에 붙여 넣을 명령문으로 바꿔 드려요. 앱은 AI가 만들고, 여기엔 올리기만 하면 돼요.</p>
-    <p class="hb-hint">이미 만든 파일이 있나요? <a href="#drop">파일 올리기</a></p>
+    <section class="hb-drop" id="drop" aria-label="앱 올리기">
+      <img src="/img/hb/icon-step2-upload.webp" alt="" width="56" height="56">
+      <h2>만든 앱 파일을 여기에 끌어다 놓으세요</h2>
+      <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 앱 링크가 생겨요</p>
+      <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
+      <label class="hb-go" for="file">파일 골라 올리기 →</label>
+      <p class="hb-sub"><button type="button" class="linkbtn" id="paste">코드를 복사해 왔다면? 붙여넣기로 올리기</button> · <a href="/policy#make">AI로 만드는 법 보기</a></p>
+    </section>
   </div>
 </div>
 
 <div class="wrap">
-
-  <section class="drop" id="drop" aria-label="앱 올리기">
-    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#F4F5FB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-    <h2>만든 앱 파일을 여기에 끌어다 놓으세요</h2>
-    <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 앱 링크가 생겨요</p>
-    <p><button type="button" class="linkbtn" id="paste">코드를 복사해 왔다면? 붙여넣기로 올리기</button> · <a href="/policy#make">AI로 만드는 법 보기</a></p>
-    <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
-    <label class="btn go" for="file">앱 올리기 →</label>
-  </section>
 
   <div class="promo hidden" id="promo"><a id="promoLink" target="_blank" rel="noopener"></a><button type="button" id="promoX" aria-label="안내 닫기">×</button></div>
 
@@ -71,8 +63,8 @@
   <section aria-label="만드는 순서">
     <h2 class="hb-h2">이렇게 만들어요</h2>
     <div class="hb-steps">
-      <div class="hb-step"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="64" height="64"><div><b>1. AI에게 시키기</b><span>위 칸에 만들고 싶은 걸 적고 명령문을 복사해 AI에 붙여 넣기</span></div></div>
-      <div class="hb-step"><img src="/img/hb/icon-step2-upload.webp" alt="" width="64" height="64"><div><b>2. 파일 올리기</b><span>AI가 만든 HTML 파일 하나를 끌어다 놓기</span></div></div>
+      <div class="hb-step"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="64" height="64"><div><b>1. AI에게 시키기</b><span>ChatGPT나 Claude에 만들고 싶은 앱을 말하고 HTML 파일로 받기</span></div></div>
+      <div class="hb-step"><img src="/img/hb/icon-step2-upload.webp" alt="" width="64" height="64"><div><b>2. 파일 올리기</b><span>맨 위 칸에 HTML 파일 하나를 끌어다 놓기</span></div></div>
       <div class="hb-step"><img src="/img/hb/icon-step3-share.webp" alt="" width="64" height="64"><div><b>3. 링크 공유</b><span>바로 생긴 내 앱 링크를 친구에게 보내기</span></div></div>
     </div>
   </section>
@@ -123,36 +115,6 @@ async function load(q) {
     });
   });
 })();
-
-// 명령문 만들기: 적은 내용을 AI에 붙여 넣을 문장으로 바꿔 보여 주고 복사한다 (AI를 부르지 않음)
-function buildPrompt(idea) {
-  return [
-    `아래 조건으로 웹 앱을 만들어 줘.`,
-    ``,
-    `- 만들 것: ${idea}`,
-    `- HTML 파일 하나에 CSS와 JavaScript를 모두 넣어 줘.`,
-    `- 인터넷 연결이 필요한 기능(API 호출, 로그인, 서버 저장)은 쓰지 마.`,
-    `- 이미지와 소리는 코드로 그리거나 파일 안에 넣어 줘. 외부 이미지 주소는 쓰지 마.`,
-    `- 라이브러리가 꼭 필요하면 cdnjs, jsdelivr, unpkg 주소만 써 줘.`,
-    `- 마우스·키보드와 휴대폰 터치 둘 다 되게 해 줘.`,
-    `- 파일 크기는 5MB를 넘지 않게 해 줘.`,
-    `- 설명은 짧게 하고, 완성된 전체 코드를 한 번에 보여 줘.`,
-  ].join('\n');
-}
-$('#ideaForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const idea = $('#idea').value.trim();
-  if (!idea) { $('#idea').focus(); return toast('만들고 싶은 앱을 한 줄이라도 적어 주세요'); }
-  const text = buildPrompt(idea);
-  openModal(`<h2>AI에 붙여 넣을 명령문</h2>
-    <p class="sub">아래 문장을 복사해서 ChatGPT나 Claude에 붙여 넣으세요. 나온 코드를 HTML 파일로 저장해 여기에 올리면 끝이에요.</p>
-    <textarea class="fld hb-out" readonly rows="11" style="font-size:13px">${esc(text)}</textarea>
-    <div class="row"><button class="btn ghost" type="button" onclick="closeModal()">닫기</button><button class="btn" type="button" id="copyPrompt" style="flex:2">복사하기</button></div>`);
-  $('#copyPrompt').onclick = async () => {
-    try { await navigator.clipboard.writeText(text); toast('복사했어요. AI에 붙여 넣으세요'); }
-    catch { $('.hb-out').select(); toast('글자를 길게 눌러 복사해 주세요'); }
-  };
-});
 
 $('#searchForm').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value.trim()); });
 load();
