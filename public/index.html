@@ -53,8 +53,14 @@
         <span class="hb-door-go">들어가기 →</span>
       </a>
     </div>
+    <div class="hb-below" id="below">
+    <section class="hb-top hidden" id="top" aria-labelledby="topH">
+      <div class="hb-sec"><h2 id="topH">라우드에서 지금 뜨는 앱</h2><a href="/?tab=popular">더 보기 →</a></div>
+      <div class="hb-top-row" id="topRow"></div>
+    </section>
+    <div class="hb-sec hb-sec-feat hidden" id="featH"><h2>대표 앱</h2><a href="/?tab=new">방금 올라온 앱 →</a></div>
     <section class="hb-feat hidden" id="feat" aria-label="지금 가장 인기 있는 앱">
-      <a class="hb-feat-view" id="featView" href="#"><span class="hb-feat-play"><img src="/img/hb/float-play.webp" alt="" width="84" height="84"></span></a>
+      <a class="hb-feat-view" id="featView" href="#"><span class="hb-feat-big" aria-hidden="true">말 한 줄<br><i>→</i> <em>앱 하나</em></span><span class="hb-feat-play"><img src="/img/hb/float-play.webp" alt="" width="84" height="84"></span></a>
       <div class="hb-feat-info">
         <span class="hb-feat-tag"><img src="/img/hb/icon-nav-popular.webp" alt="" width="22" height="22"><span id="featTag">지금 가장 인기 있는 앱</span></span>
         <h2 id="featName"></h2>
@@ -64,6 +70,7 @@
         <a class="hb-go" id="featGo" href="#">지금 해 보기 →</a>
       </div>
     </section>
+    </div>
   </div>
 </div>
 
@@ -186,7 +193,7 @@ async function load(q) {
 
 // 대표 앱 칸의 폭을 양옆 카드의 바깥 끝(3D로 기울어진 실제 보이는 위치)에 맞춘다
 function fitFeat() {
-  const feat = $('#feat'), trio = $('.hb-trio');
+  const feat = $('#below'), trio = $('.hb-trio');
   if (!feat || !trio) return;
   feat.style.width = '';
   let L = Infinity, R = -Infinity;
@@ -206,13 +213,22 @@ api('/api/stats').then((d) => {
 
 // 대표 앱: config.js 의 FEATURED_ID 가 있으면 그 앱, 없으면 가장 많이 실행된 앱
 (async function () {
-  let g = null;
+  let g = null, list = [];
   try {
     const d = await api('/api/games?sort=popular');
-    const list = d.games || [];
+    list = d.games || [];
     g = (CFG.FEATURED_ID && list.find((x) => x.id === CFG.FEATURED_ID)) || list[0];
   } catch {}
   if (!g) return;   // 올라온 앱이 없으면 칸을 숨긴 채로 둔다
+  // 지금 뜨는 앱 띠: 실행 많은 순 10개 (2개 이상일 때만)
+  const top = list.slice(0, 10);
+  if (top.length >= 2) {
+    $('#topRow').innerHTML = top.map((x) => `<a class="hb-tc" href="/game?id=${encodeURIComponent(x.id)}" style="background:${colorOf(x.id)}">
+      ${x.has_logo ? `<img src="/logo/${encodeURIComponent(x.id)}" alt="" loading="lazy">` : `<span class="hb-tc-ini" aria-hidden="true">${esc([...x.name][0] || '?')}</span>`}
+      <b>${esc(x.name)}</b></a>`).join('');
+    $('#top').classList.remove('hidden');
+  }
+  $('#featH').classList.remove('hidden');
   const href = '/game?id=' + encodeURIComponent(g.id);
   if (CFG.FEATURED_ID === g.id && CFG.FEATURED_LABEL) $('#featTag').textContent = CFG.FEATURED_LABEL;
   $('#featName').textContent = g.name;
