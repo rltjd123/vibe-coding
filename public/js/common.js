@@ -44,7 +44,7 @@ function renderHeader() {
     ${logoHtml()}
     <nav class="tb-menu" id="tbMenu" aria-label="주 메뉴">
       <a href="/#drop"${here === '/' && !tab ? ' aria-current="page"' : ''}>앱 올리기</a>
-      <a href="/?tab=new"${on('/', 'new')}>둘러보기</a>
+      <a href="/?tab=new"${here === '/' && tab && tab !== 'played' ? ' aria-current="page"' : ''}>둘러보기</a>
       <a href="/?tab=played"${on('/', 'played')}>내가 써 본 앱</a>
       <a href="/community"${on('/community')}>광장</a>
       <a href="/notes"${on('/notes')}>라우드 노트</a>

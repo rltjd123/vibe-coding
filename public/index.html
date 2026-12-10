@@ -72,6 +72,12 @@
   <div class="promo hidden" id="promo"><a id="promoLink" target="_blank" rel="noopener"></a><button type="button" id="promoX" aria-label="안내 닫기">×</button></div>
 
   <section aria-label="앱 목록">
+    <nav class="chips browse-tabs hidden" id="browseTabs" aria-label="목록 바꾸기">
+      <a class="chip" href="/?tab=new" data-t="new">방금 올라온 앱</a>
+      <a class="chip" href="/?tab=popular" data-t="popular">인기 앱</a>
+      <a class="chip" href="/?tab=played" data-t="played">내가 써 본 앱</a>
+      <a class="chip" href="/?tab=search" data-t="search">찾기</a>
+    </nav>
     <div class="sec-h" style="margin-bottom:14px">
       <h1 id="listTitle">인기 앱</h1>
       <form id="searchForm" class="hidden" role="search" style="display:flex;gap:8px;flex:1;max-width:420px">
@@ -84,7 +90,7 @@
     <div class="empty hidden" id="empty"></div>
   </section>
 
-  <section aria-label="만드는 순서">
+  <section aria-label="만드는 순서" id="howto">
     <h2 class="hb-h2">이렇게 만들어요</h2>
     <div class="hb-steps">
       <div class="hb-step"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="64" height="64"><div><b>1. AI에게 시키기</b><span>ChatGPT나 Claude에 만들고 싶은 앱을 말하고 HTML 파일로 받기</span></div></div>
@@ -97,6 +103,13 @@
 
 <script>
 const tab = new URLSearchParams(location.search).get('tab') || 'popular';
+// 둘러보기 화면: 주소에 tab 이 있으면 첫 화면(행성·올리기 칸)을 빼고 앱 목록만 바로 보여 준다
+if (new URLSearchParams(location.search).has('tab')) {
+  document.body.classList.add('browse', 'hb-page');
+  document.body.insertAdjacentHTML('afterbegin', '<div class="hb-sky" aria-hidden="true"></div>');
+  $('#browseTabs').classList.remove('hidden');
+  $('#browseTabs').querySelectorAll('[data-t]').forEach((a) => { if (a.dataset.t === tab) a.setAttribute('aria-current', 'page'); });
+}
 const grid = $('#grid'), empty = $('#empty');
 
 function show(games, msg) {
