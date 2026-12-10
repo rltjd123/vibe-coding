@@ -55,6 +55,17 @@
         <span class="hb-door-go">들어가기 →</span>
       </a>
     </div>
+    <section class="hb-feat hidden" id="feat" aria-label="지금 가장 인기 있는 앱">
+      <a class="hb-feat-view" id="featView" href="#"><span class="hb-feat-play"><img src="/img/hb/float-play.webp" alt="" width="84" height="84"></span></a>
+      <div class="hb-feat-info">
+        <span class="hb-feat-tag"><img src="/img/hb/icon-nav-popular.webp" alt="" width="22" height="22"><span id="featTag">지금 가장 인기 있는 앱</span></span>
+        <h2 id="featName"></h2>
+        <p class="hb-feat-by" id="featBy"></p>
+        <p class="hb-feat-desc" id="featDesc"></p>
+        <p class="hb-feat-stat" id="featStat"></p>
+        <a class="hb-go" id="featGo" href="#">지금 해 보기 →</a>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -129,6 +140,41 @@ async function load(q) {
       layers.forEach((l) => { const d = +l.dataset.depth; l.style.transform = `translate(${-x * d}px,${-y * d * 0.6}px)`; });
     });
   });
+})();
+
+// 대표 앱: config.js 의 FEATURED_ID 가 있으면 그 앱, 없으면 가장 많이 실행된 앱
+(async function () {
+  let g = null;
+  try {
+    const d = await api('/api/games?sort=popular');
+    const list = d.games || [];
+    g = (CFG.FEATURED_ID && list.find((x) => x.id === CFG.FEATURED_ID)) || list[0];
+  } catch {}
+  if (!g) return;   // 올라온 앱이 없으면 칸을 숨긴 채로 둔다
+  const href = '/game?id=' + encodeURIComponent(g.id);
+  if (CFG.FEATURED_ID === g.id && CFG.FEATURED_LABEL) $('#featTag').textContent = CFG.FEATURED_LABEL;
+  $('#featName').textContent = g.name;
+  $('#featBy').textContent = '제작: ' + (g.nickname || '') + (g.staff ? ' · 운영진' : '');
+  $('#featDesc').textContent = g.description || '설명이 없어요. 눌러서 바로 써 보세요.';
+  $('#featStat').textContent = `${Number(g.plays || 0).toLocaleString('ko-KR')}번 실행 · 좋아요 ${Number(g.likes || 0).toLocaleString('ko-KR')}`;
+  $('#featGo').href = $('#featView').href = href;
+  $('#featView').setAttribute('aria-label', g.name + ' 해 보기');
+  const view = $('#featView');
+  view.style.background = colorOf(g.id);
+  // 넓은 화면에서는 실제 앱을 미리보기로 띄운다 (조작 없이 화면만). 휴대폰은 데이터 절약을 위해 로고만.
+  if (matchMedia('(min-width:721px)').matches) {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', CFG.GAME_SANDBOX);
+    f.setAttribute('loading', 'lazy');
+    f.setAttribute('tabindex', '-1');
+    f.setAttribute('aria-hidden', 'true');
+    f.title = g.name + ' 미리보기';
+    f.src = '/play/' + encodeURIComponent(g.id);
+    view.prepend(f);
+  } else {
+    view.insertAdjacentHTML('afterbegin', g.has_logo ? `<img class="hb-feat-logo" src="/logo/${encodeURIComponent(g.id)}" alt="">` : `<span class="hb-feat-ini" aria-hidden="true">${esc([...g.name][0] || '?')}</span>`);
+  }
+  $('#feat').classList.remove('hidden');
 })();
 
 // 양옆 입구 카드: 최근 글 제목 5개 (좁은 화면은 3개)
