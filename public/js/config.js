@@ -12,6 +12,13 @@ window.CFG = {
   YOUTUBE_URL: '',                     // 예: 'https://www.youtube.com/@아이디'
   CHALLENGE_TEXT: '바이브코딩 챌린지',   // 오른쪽 위 노란 버튼 글자
   CHALLENGE_URL: '',
+  // 첫 화면 양옆 카드에서 넘겨 보는 소식 (사업·이벤트·공지). side: 'left' = 광장 쪽, 'right' = 라우드 노트 쪽
+  // tag 작은 이름표, title 제목, text 한두 줄 설명(선택), img 그림(선택), url 누르면 갈 주소, cta 버튼 글자(선택)
+  HEADLINES: [
+    { side: 'right', tag: '이벤트', title: '[예시] 2주 바이브코딩 챌린지 사전 등록 시작', text: '사전 등록하면 수강료 할인. 자리가 정해져 있어요.', url: '/notes?id=n3', cta: '자세히 보기' },
+    { side: 'right', tag: '라우드 소식', title: '[예시] 앱 새 버전 올리기 기능이 생겼어요', text: '이미 올린 앱을 고쳐서 다시 올릴 수 있어요.', url: '/notes' },
+    { side: 'left', tag: '광장 이벤트', title: '[예시] 이번 주 "내 앱 자랑" 1등에게 커피 쿠폰', text: '광장에 내 앱을 자랑하고 좋아요를 받아 보세요.', url: '/community?cat=%EB%82%B4%20%EC%95%B1%20%EC%9E%90%EB%9E%91' },
+  ],
   // 첫 화면 행성 (3~8개). 그림·이름·누르면 갈 주소를 바꾸면 릴스·뉴스·이벤트 무엇이든 띄울 수 있어요.
   // 주소 예: 앱 검색 '/?tab=search&q=게임', 라우드 노트 글 '/notes?id=n2', 인스타 릴스 'https://www.instagram.com/reel/...'
   ORBIT: [
