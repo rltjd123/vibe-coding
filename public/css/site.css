@@ -193,3 +193,29 @@ footer a{color:#C9CCE6}
   .hb-steps{grid-template-columns:1fr}.hb-drop{padding:22px 16px}.hb-drop h2{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){.hb-stars,.hb-waves,.hb-fl,.hb-eq i{animation:none}.hb-layer{transition:none}}
+
+/* ── 앱 화면 하이비트 (body.hb-page 에서만) ── */
+.hb-sky{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(18,20,42,.2),var(--bg) 85%),url(/img/hb/stars.webp) center top/cover;opacity:.75;pointer-events:none}
+.hb-page .sec-h h2,.hb-page .side-card h3,.hb-page .info h3,.hb-page .bar .ttl b{font-family:Galmuri11,'Noto Sans KR',sans-serif}
+.hb-page .stage{border:3px solid var(--line);border-radius:16px;box-shadow:0 6px 0 #05061A}
+.hb-page .stage .frame{background:#0B0C1C}
+.hb-page .stage .cover{background:radial-gradient(circle at 50% 45%,rgba(59,91,219,.28),transparent 55%),url(/img/hb/stars.webp) center/cover;color:var(--sub);font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:15px}
+.hb-page .stage .cover span{animation:hbblink 1.4s steps(2) infinite}
+.hb-page .startbtn{width:auto;height:auto;border-radius:0;background:none;padding:6px;animation:hbfl 3.2s ease-in-out infinite}
+.hb-page .startbtn img{display:block;width:112px;height:auto;image-rendering:pixelated;filter:drop-shadow(0 6px 0 #05061A)}
+.hb-page .startbtn:hover img{filter:drop-shadow(0 6px 0 #05061A) brightness(1.12)}
+.hb-page .startbtn:active{translate:0 4px}
+.hb-page .startbtn:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@keyframes hbblink{50%{opacity:.35}}
+.hb-page .bar{background:var(--panel);color:var(--text);border-top:3px solid var(--line)}
+.hb-page .bar .ttl span{color:var(--sub)}
+.hb-page .bar .ico{border:2px solid #05061A;border-radius:8px}
+.hb-page .ibtn{color:var(--accent)}
+.hb-page .ibtn:hover{background:var(--panel2)}
+.hb-page .ibtn.on{background:var(--accent);color:var(--ink)}
+.hb-page .info,.hb-page .side-card{border:2px solid var(--line);box-shadow:0 4px 0 #05061A;border-radius:16px}
+.hb-page .info h3,.hb-page .side-card h3{color:var(--accent)}
+.hb-page .board li::before{border-radius:4px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.hb-page .board li:nth-child(2)::before{background:#C9CCE0;color:var(--ink)}
+.hb-page .board li:nth-child(3)::before{background:#D98A4B;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.hb-page .startbtn,.hb-page .stage .cover span{animation:none}}
