@@ -285,3 +285,25 @@ footer a{color:#C9CCE6}
 .bd-cform{display:flex;gap:10px;align-items:flex-end}
 .bd-cform textarea{flex:1;resize:vertical}
 @media (max-width:560px){.bd h1{font-size:24px}.bd-post h1{font-size:20px}.bd-cform{flex-direction:column;align-items:stretch}}
+
+/* ── 접힌 화면(트라이폴드) 느낌: 넓은 화면에서만 양옆 카드를 앞으로 접는다 ── */
+@media (min-width:1181px){
+  .hb-trio{perspective:1400px;gap:12px}
+  .hb-door{position:relative;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .15s;translate:none}
+  .hb-door-l{transform-origin:right center;transform:rotateY(24deg);animation:hbunfoldL 1s cubic-bezier(.2,.8,.2,1) both}
+  .hb-door-r{transform-origin:left center;transform:rotateY(-24deg);animation:hbunfoldR 1s cubic-bezier(.2,.8,.2,1) both}
+  .hb-door-l:hover{transform:rotateY(14deg)}
+  .hb-door-r:hover{transform:rotateY(-14deg)}
+  .hb-door:hover{translate:none}
+  /* 빛 반사: 접힌 쪽이 조금 더 밝다 */
+  .hb-door::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+  .hb-door-l::after{background:linear-gradient(90deg,rgba(255,255,255,.07),transparent 45%,rgba(0,0,0,.22))}
+  .hb-door-r::after{background:linear-gradient(270deg,rgba(255,255,255,.07),transparent 45%,rgba(0,0,0,.22))}
+  /* 접히는 이음새 */
+  .hb-drop{position:relative}
+  .hb-drop::before,.hb-drop::after{content:'';position:absolute;top:12%;bottom:12%;width:3px;border-radius:2px;background:linear-gradient(180deg,transparent,rgba(255,210,63,.55),transparent)}
+  .hb-drop::before{left:-9px}.hb-drop::after{right:-9px}
+}
+@keyframes hbunfoldL{from{transform:rotateY(70deg);opacity:0}}
+@keyframes hbunfoldR{from{transform:rotateY(-70deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hb-door-l,.hb-door-r{animation:none}}
