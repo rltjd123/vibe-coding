@@ -7,7 +7,7 @@
 <meta name="description" content="게임, 도구, 무엇이든. 바이브코딩으로 만든 앱을 파일 하나로 올리고, 다른 사람이 만든 앱을 바로 써 보세요.">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/hb/favicon-32.png">
 <link rel="apple-touch-icon" href="/img/hb/apple-touch-icon.png">
-<link rel="preload" as="image" href="/img/hb/sky.webp">
+<link rel="preload" as="image" href="/img/hb/sky-nebula.webp">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/config.js"></script>
@@ -16,7 +16,7 @@
 </head>
 <body>
 <div class="hb-hero" id="hero">
-  <div class="hb-layer" data-depth="0"><img class="hb-bg" src="/img/hb/sky.webp" alt=""></div>
+  <div class="hb-layer" data-depth="0"><img class="hb-bg" src="/img/hb/sky-nebula.webp" alt=""></div>
   <div class="hb-layer hb-stars" data-depth="6"><img class="hb-bg" src="/img/hb/stars.webp" alt="" loading="lazy"></div>
   <div class="hb-layer" data-depth="12"><img class="hb-bg hb-waves" src="/img/hb/soundwaves.webp" alt="" loading="lazy"></div>
   <div class="hb-layer" data-depth="26">
@@ -51,6 +51,7 @@
         <span class="hb-door-go">들어가기 →</span>
       </a>
       <section class="hb-drop" id="drop" aria-label="앱 올리기">
+        <div class="hb-stats hidden" id="stats" aria-label="라우드 현황"><div>오늘 올라온 앱<b id="stToday">-</b></div><div>전체 앱<b id="stApps">-</b></div><div>이용자<b id="stUsers">-</b></div></div>
         <img src="/img/hb/icon-step2-upload.webp" alt="" width="56" height="56">
         <h2>만든 앱 파일을 여기에 끌어다 놓으세요</h2>
         <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 앱 링크가 생겨요</p>
@@ -201,16 +202,25 @@ async function load(q) {
   layout(); auto();
 })();
 
-// 대표 앱 칸의 폭을 위의 넓은 판(광장·올리기·노트)과 같게 맞춘다
+// 대표 앱 칸의 폭을 양옆 카드의 바깥 끝(3D로 기울어진 실제 보이는 위치)에 맞춘다
 function fitFeat() {
   const feat = $('#feat'), trio = $('.hb-trio');
   if (!feat || !trio) return;
   feat.style.width = '';
-  const b = trio.getBoundingClientRect();
-  if (b.width) feat.style.width = Math.round(b.width) + 'px';
+  let L = Infinity, R = -Infinity;
+  for (const el of trio.children) { const b = el.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
+  if (R > L) feat.style.width = Math.round(R - L) + 'px';
 }
+document.querySelectorAll('.hb-door').forEach((d) => d.addEventListener('animationend', fitFeat));
 addEventListener('resize', fitFeat);
 document.fonts?.ready.then(fitFeat);
+
+// 업로드 칸 위 숫자: 오늘 올라온 앱 · 전체 앱 · 이용자
+api('/api/stats').then((d) => {
+  const n = (v) => Number(v || 0).toLocaleString('ko-KR');
+  $('#stToday').textContent = n(d.today); $('#stApps').textContent = n(d.apps); $('#stUsers').textContent = n(d.users);
+  $('#stats').classList.remove('hidden');
+}).catch(() => {});
 
 // 대표 앱: config.js 의 FEATURED_ID 가 있으면 그 앱, 없으면 가장 많이 실행된 앱
 (async function () {
