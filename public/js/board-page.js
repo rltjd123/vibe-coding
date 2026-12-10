@@ -60,5 +60,7 @@
 
   const id = q.get('id');
   const post = id && B.posts.find((p) => p.id === id);
-  post ? view(post) : list();
+  if (post) view(post);
+  else if (BOARD_KEY === 'notes' && window.renderLibrary) renderLibrary(root, B);
+  else list();
 })();
