@@ -446,3 +446,10 @@ footer a{color:#C9CCE6}
 /* 고퀄 하늘: 그림 자체가 픽셀이라 확대해도 또렷하게 */
 .hb-sky-hq{image-rendering:auto;object-position:center top}
 .hb-layer picture{display:block;width:100%;height:100%}
+
+/* ── 둘러보기 화면 (?tab=...) : 첫 화면을 빼고 목록만 ── */
+.browse .hb-hero,.browse #howto{display:none}
+.browse .wrap{padding-top:32px;min-height:70vh}
+.browse-tabs{margin-bottom:18px}
+.browse-tabs .chip{display:inline-flex;align-items:center;text-decoration:none}
+.browse-tabs .chip[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
