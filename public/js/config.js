@@ -29,7 +29,6 @@ window.CFG = {
     { label: '퀴즈 · 공부', img: '/img/hb/show-quiz.webp',  url: '/?tab=search&q=퀴즈',   glow: 'rgba(140,90,230,.55)' },
     { label: '생활 도구',  img: '/img/hb/show-tool.webp',  url: '/?tab=search&q=도구',   glow: 'rgba(46,196,120,.5)' },
     { label: '그림판',    img: '/img/hb/show-draw.webp',  url: '/?tab=search&q=그림',   glow: 'rgba(230,57,70,.5)' },
-    { label: '음악',      img: '/img/hb/show-music.webp', url: '/?tab=search&q=음악',   glow: 'rgba(255,210,63,.5)' },
   ],                   // 버튼을 누르면 갈 주소 (비우면 버튼이 숨겨짐)
   // 첫 화면 대표 앱: 앱 주소(game?id= 뒤의 값)를 넣으면 그 앱을 크게 보여 줍니다. 비우면 가장 많이 실행된 앱.
   FEATURED_ID: '',

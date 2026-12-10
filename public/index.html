@@ -14,22 +14,14 @@
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/board-preview.js"></script>
-<script src="/js/star-dodge.js" defer></script>
 </head>
 <body>
 <div class="hb-hero" id="hero">
   <div class="hb-layer" data-depth="6"><picture><source media="(max-width:720px)" srcset="/img/hb/sky-hq-m.webp"><img class="hb-bg hb-sky-hq" src="/img/hb/sky-hq.webp" alt=""></picture></div>
   <div class="hb-shade"></div>
-  <svg class="hb-canopy" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
-    <g fill="#0A0B1E" fill-opacity=".9"><polygon points="300,0 322,0 262,560 236,560"/><polygon points="1140,0 1118,0 1178,560 1204,560"/></g>
-    <g fill="#3C4192" fill-opacity=".8"><polygon points="322,0 327,0 268,560 262,560"/><polygon points="1118,0 1113,0 1172,560 1178,560"/></g>
-    <g fill="#fff" fill-opacity=".045"><polygon points="520,0 610,0 420,560 330,560"/><polygon points="650,0 672,0 482,560 460,560"/><polygon points="1240,0 1296,0 1400,560 1344,560"/></g>
-    <path d="M380 540 Q720 450 1060 540" fill="none" stroke="#5FE1FF" stroke-opacity=".3" stroke-width="1.5"/>
-  </svg>
   <nav class="hb-fly" id="fly" aria-label="행성으로 이동"></nav>
   <div class="hb-inner">
     <header id="hdr"></header>
-    <div class="hb-dodge"><canvas id="dodge" tabindex="0" aria-label="미니 게임: 비행기가 별을 피해요. 스페이스바나 화면을 눌러 점프"></canvas><span>스페이스바 · 화면 누르기로 점프해서 별을 피하세요</span></div>
     <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
     <p class="hb-lead">행성을 눌러 앱을 찾아가거나, 아래 칸에 내 앱을 올려 보세요.</p>
     <div class="hb-trio">
@@ -192,10 +184,10 @@ async function load(q) {
 // 떠다니는 행성: config.js 의 ORBIT 목록. 행성마다 제자리에서 천천히 떠다니고, 누르면 그곳으로 간다.
 (function () {
   const box = $('#fly'); if (!box) return;
-  const items = (CFG.ORBIT || []).slice(0, 6);
+  const items = (CFG.ORBIT || []).slice(0, 4);
   // 자리 [가로%, 세로px, 크기px] — 넓은 화면 / 휴대폰
-  const WIDE = [[22, 236, 132], [9, 48, 88], [8, 300, 78], [77, 290, 96], [90, 70, 116], [62, 36, 64]];
-  const NARROW = [[50, 26, 96], [12, 56, 60], [88, 50, 64], [16, 166, 52], [86, 172, 56], [50, 300, 0]];
+  const WIDE = [[20, 230, 120], [9, 60, 84], [80, 270, 90], [89, 64, 100]];
+  const NARROW = [[50, 26, 92], [13, 70, 60], [87, 64, 62], [86, 176, 0]];
   function place() {
     const S = innerWidth > 900 ? WIDE : NARROW;
     [...box.children].forEach((a, i) => {
@@ -211,8 +203,8 @@ async function load(q) {
     a.href = it.url || '#';
     if (/^https?:/.test(it.url || '') && !it.url.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; }
     a.style.setProperty('--g', it.glow || 'rgba(59,91,219,.45)');
-    a.style.setProperty('--d', (-i * 1.7) + 's');
-    a.style.setProperty('--t', (6 + (i % 3) * 1.4) + 's');
+    a.style.setProperty('--d', (-i * 2.7) + 's');
+    a.style.setProperty('--t', (10 + (i % 3) * 2) + 's');
     a.innerHTML = `<span class="hb-fb"><img src="${esc(it.img)}" alt="" draggable="false"></span><span class="hb-ft">${esc(it.label)}</span><span class="hb-lock" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
     a.addEventListener('mouseenter', () => { box.querySelectorAll('.hb-fp').forEach((x) => x.classList.toggle('hot', x === a)); });
     box.appendChild(a);
@@ -298,17 +290,16 @@ document.querySelectorAll('.hb-car').forEach((car) => {
   });
   const slides = [...box.children], dots = car.querySelector('.hb-car-dots'), btn = car.querySelector('.hb-car-btn');
   if (slides.length < 2) { dots.remove(); btn.remove(); return; }
-  let cur = 0, timer = 0;
+  let cur = 0;
   dots.innerHTML = slides.map((_, i) => `<button type="button" role="tab" aria-label="${i + 1}번째 소식"></button>`).join('');
   const show = (i) => {
     cur = (i + slides.length) % slides.length;
     slides.forEach((el, k) => { el.classList.toggle('on', k === cur); el.tabIndex = k === cur ? 0 : -1; el.setAttribute('aria-hidden', String(k !== cur)); });
     [...dots.children].forEach((d, k) => d.setAttribute('aria-selected', String(k === cur)));
   };
-  const auto = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(() => !document.hidden && show(cur + 1), 6000); };
+  const auto = () => {};   // 자동으로 넘기지 않는다 (화살표·점·밀기로만)
   btn.addEventListener('click', () => { show(cur + 1); auto(); });
   [...dots.children].forEach((d, k) => d.addEventListener('click', () => { show(k); auto(); }));
-  car.addEventListener('mouseenter', () => clearInterval(timer)); car.addEventListener('mouseleave', auto);
   let sx = null;
   car.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
   car.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); auto(); } });
