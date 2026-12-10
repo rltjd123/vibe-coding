@@ -44,10 +44,9 @@ function renderHeader() {
     ${logoHtml()}
     <nav class="tb-menu" id="tbMenu" aria-label="주 메뉴">
       <a href="/#drop"${here === '/' && !tab ? ' aria-current="page"' : ''}>앱 올리기</a>
-      <a href="/?tab=new"${here === '/' && tab && tab !== 'played' ? ' aria-current="page"' : ''}>둘러보기</a>
-      <a href="/?tab=played"${on('/', 'played')}>내가 써 본 앱</a>
-      <a href="/community"${on('/community')}>광장</a>
+      <a href="/?tab=new"${here === '/' && tab ? ' aria-current="page"' : ''}>둘러보기</a>
       <a href="/notes"${on('/notes')}>라우드 노트</a>
+      <a href="/community"${on('/community')}>광장</a>
       <a href="/contact"${on('/contact')}>문의</a>
       ${CFG.INSTAGRAM_URL ? `<a class="tb-m" href="${esc(CFG.INSTAGRAM_URL)}" target="_blank" rel="noopener">인스타그램 ↗</a>` : ''}
       ${CFG.YOUTUBE_URL ? `<a class="tb-m" href="${esc(CFG.YOUTUBE_URL)}" target="_blank" rel="noopener">유튜브 ↗</a>` : ''}
@@ -78,7 +77,7 @@ function renderHeader() {
     f.innerHTML = `<div class="ftr-in">
       <div class="ftr-brand">${logoHtml()}<p>AI로 만든 앱, 크게 울려 보세요.<br>파일 하나 올리면 바로 링크가 생겨요.</p></div>
       <nav class="ftr-col" aria-label="서비스"><h3>서비스</h3><a href="/#drop">앱 올리기</a><a href="/?tab=new">둘러보기</a><a href="/?tab=popular">인기 앱</a><a href="/policy#make">AI로 만드는 법</a></nav>
-      <nav class="ftr-col" aria-label="커뮤니티"><h3>커뮤니티</h3><a href="/community">광장</a><a href="/notes">라우드 노트</a>${CFG.CHALLENGE_URL ? `<a href="${esc(CFG.CHALLENGE_URL)}" target="_blank" rel="noopener">${esc(CFG.CHALLENGE_TEXT || '바이브코딩 챌린지')}</a>` : ''}</nav>
+      <nav class="ftr-col" aria-label="커뮤니티"><h3>커뮤니티</h3><a href="/notes">라우드 노트</a><a href="/community">광장</a>${CFG.CHALLENGE_URL ? `<a href="${esc(CFG.CHALLENGE_URL)}" target="_blank" rel="noopener">${esc(CFG.CHALLENGE_TEXT || '바이브코딩 챌린지')}</a>` : ''}</nav>
       <nav class="ftr-col" aria-label="운영"><h3>운영</h3><a href="/contact">문의 · 제휴</a><a href="/terms">이용약관</a><a href="/policy">운영 정책</a><a href="/privacy"><b>개인정보처리방침</b></a><a href="/contact">신고 · 권리 침해</a></nav>
       <nav class="ftr-col" aria-label="소셜"><h3>소셜</h3>${sns}<a href="mailto:${esc(CFG.CONTACT_EMAIL)}">메일</a></nav>
     </div>
