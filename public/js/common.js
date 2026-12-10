@@ -68,8 +68,25 @@ function renderHeader() {
     $('#tbBurger').setAttribute('aria-expanded', String(open));
   });
   const f = $('#ftr');
-  if (f) f.innerHTML = `<a href="/terms">이용약관</a><a href="/policy">운영 정책</a><a href="/privacy"><b>개인정보처리방침</b></a>
-    <span>운영: <span data-op></span> · 문의: <span data-mail></span></span>`;
+  if (f) {
+    const biz = CFG.BUSINESS || {};
+    const bizRows = [['상호', biz.name], ['대표', biz.ceo], ['사업자등록번호', biz.regNo], ['통신판매업 신고', biz.mailOrderNo], ['주소', biz.address]]
+      .filter(([, v]) => v).map(([k, v]) => `<span>${k}: ${esc(v)}</span>`).join('');
+    const sns = [[CFG.INSTAGRAM_URL, '인스타그램'], [CFG.YOUTUBE_URL, '유튜브']].filter(([u]) => u)
+      .map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+    f.className = 'ftr';
+    f.innerHTML = `<div class="ftr-in">
+      <div class="ftr-brand">${logoHtml()}<p>AI로 만든 앱, 크게 울려 보세요.<br>파일 하나 올리면 바로 링크가 생겨요.</p></div>
+      <nav class="ftr-col" aria-label="서비스"><h3>서비스</h3><a href="/#drop">앱 올리기</a><a href="/?tab=new">둘러보기</a><a href="/?tab=popular">인기 앱</a><a href="/policy#make">AI로 만드는 법</a></nav>
+      <nav class="ftr-col" aria-label="커뮤니티"><h3>커뮤니티</h3><a href="/community">광장</a><a href="/notes">라우드 노트</a>${CFG.CHALLENGE_URL ? `<a href="${esc(CFG.CHALLENGE_URL)}" target="_blank" rel="noopener">${esc(CFG.CHALLENGE_TEXT || '바이브코딩 챌린지')}</a>` : ''}</nav>
+      <nav class="ftr-col" aria-label="운영"><h3>운영</h3><a href="/contact">문의 · 제휴</a><a href="/terms">이용약관</a><a href="/policy">운영 정책</a><a href="/privacy"><b>개인정보처리방침</b></a><a href="/contact">신고 · 권리 침해</a></nav>
+      <nav class="ftr-col" aria-label="소셜"><h3>소셜</h3>${sns}<a href="mailto:${esc(CFG.CONTACT_EMAIL)}">메일</a></nav>
+    </div>
+    <div class="ftr-info">
+      <span>운영: <span data-op></span></span><span>문의: <a href="mailto:${esc(CFG.CONTACT_EMAIL)}" data-mail></a></span>${bizRows}
+      <span class="ftr-c">© ${new Date().getFullYear()} <span data-site></span>. All rights reserved.</span>
+    </div>`;
+  }
   fillConfig();
 }
 

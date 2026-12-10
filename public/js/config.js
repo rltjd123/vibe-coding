@@ -7,6 +7,9 @@ window.CFG = {
   // 메인 화면 안내 배너: 두 값을 모두 채우면 나타나고, 하나라도 비우면 숨겨집니다.
   BANNER_TEXT: '',                     // 예: '여기 올린 앱, 플레이스토어까지 가 보고 싶다면'
   BANNER_URL: '',
+  // 맨 아래 사업자 정보: 법인·사업자 등록 후 채우면 보여요. 빈 칸은 숨겨져요.
+  // (유료 강의·챌린지를 온라인으로 팔기 시작하면 상호·대표·사업자번호·통신판매업 신고번호·주소 표시가 필요해요)
+  BUSINESS: { name: '', ceo: '', regNo: '', mailOrderNo: '', address: '' },
   // 맨 위 상단 바: 주소를 넣은 것만 보입니다.
   INSTAGRAM_URL: '',                   // 예: 'https://www.instagram.com/아이디'
   YOUTUBE_URL: '',                     // 예: 'https://www.youtube.com/@아이디'
