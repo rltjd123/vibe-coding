@@ -14,6 +14,7 @@
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/board-preview.js"></script>
+<script src="/js/star-dodge.js" defer></script>
 </head>
 <body>
 <div class="hb-hero" id="hero">
@@ -28,6 +29,7 @@
   <nav class="hb-fly" id="fly" aria-label="행성으로 이동"></nav>
   <div class="hb-inner">
     <header id="hdr"></header>
+    <div class="hb-dodge"><canvas id="dodge" tabindex="0" aria-label="미니 게임: 비행기가 별을 피해요. 스페이스바나 화면을 눌러 점프"></canvas><span>스페이스바 · 화면 누르기로 점프해서 별을 피하세요</span></div>
     <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
     <p class="hb-lead">행성을 눌러 앱을 찾아가거나, 아래 칸에 내 앱을 올려 보세요.</p>
     <div class="hb-trio">
