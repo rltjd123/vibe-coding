@@ -7,6 +7,11 @@ window.CFG = {
   // 메인 화면 안내 배너: 두 값을 모두 채우면 나타나고, 하나라도 비우면 숨겨집니다.
   BANNER_TEXT: '',                     // 예: '여기 올린 앱, 플레이스토어까지 가 보고 싶다면'
   BANNER_URL: '',
+  // 맨 위 상단 바: 주소를 넣은 것만 보입니다.
+  INSTAGRAM_URL: '',                   // 예: 'https://www.instagram.com/아이디'
+  YOUTUBE_URL: '',                     // 예: 'https://www.youtube.com/@아이디'
+  CHALLENGE_TEXT: '바이브코딩 챌린지',   // 오른쪽 위 노란 버튼 글자
+  CHALLENGE_URL: '',                   // 버튼을 누르면 갈 주소 (비우면 버튼이 숨겨짐)
   // 첫 화면 대표 앱: 앱 주소(game?id= 뒤의 값)를 넣으면 그 앱을 크게 보여 줍니다. 비우면 가장 많이 실행된 앱.
   FEATURED_ID: '',
   FEATURED_LABEL: '이번 주 추천 앱',   // FEATURED_ID 를 넣었을 때 붙는 이름표                      // 예: 'https://강의-사전등록-페이지-주소'
