@@ -55,8 +55,8 @@
     </div>
     <div class="hb-below" id="below">
     <section class="hb-top hidden" id="top" aria-labelledby="topH">
-      <div class="hb-sec"><h2 id="topH">라우드에서 지금 뜨는 앱</h2><a href="/?tab=popular">더 보기 →</a></div>
-      <div class="hb-top-row" id="topRow"></div>
+      <div class="hb-sec"><h2 id="topH"><span class="hb-top-badge">TOP</span> 랭킹</h2><span class="hb-sec-note">실행 수 기준</span><a href="/?tab=popular">전체 순위 →</a></div>
+      <ol class="hb-rank" id="topRow"></ol>
     </section>
     <div class="hb-sec hb-sec-feat hidden" id="featH"><h2>대표 앱</h2><a href="/?tab=new">방금 올라온 앱 →</a></div>
     <section class="hb-feat hidden" id="feat" aria-label="지금 가장 인기 있는 앱">
@@ -220,14 +220,15 @@ api('/api/stats').then((d) => {
     g = (CFG.FEATURED_ID && list.find((x) => x.id === CFG.FEATURED_ID)) || list[0];
   } catch {}
   if (!g) return;   // 올라온 앱이 없으면 칸을 숨긴 채로 둔다
-  // 지금 뜨는 앱 띠: 실행 많은 순 10개 (2개 이상일 때만)
-  const top = list.slice(0, 10);
-  if (top.length >= 2) {
-    $('#topRow').innerHTML = top.map((x) => `<a class="hb-tc" href="/game?id=${encodeURIComponent(x.id)}" style="background:${colorOf(x.id)}">
-      ${x.has_logo ? `<img src="/logo/${encodeURIComponent(x.id)}" alt="" loading="lazy">` : `<span class="hb-tc-ini" aria-hidden="true">${esc([...x.name][0] || '?')}</span>`}
-      <b>${esc(x.name)}</b></a>`).join('');
-    $('#top').classList.remove('hidden');
-  }
+  // TOP 랭킹: 실행 많은 순 5개. 빈 자리는 "내 앱을 올려 보세요" 칸으로 채운다
+  const n = (v) => Number(v || 0).toLocaleString('ko-KR');
+  const ranks = list.slice(0, 5).map((x, i) => `<li><a class="hb-rk${i === 0 ? ' first' : ''}" href="/game?id=${encodeURIComponent(x.id)}">
+      <span class="hb-rk-n">${i + 1}</span>
+      <span class="hb-rk-t" style="background:${colorOf(x.id)}">${x.has_logo ? `<img src="/logo/${encodeURIComponent(x.id)}" alt="" loading="lazy">` : esc([...x.name][0] || '?')}</span>
+      <span class="hb-rk-i"><b>${esc(x.name)}</b><small>${n(x.plays)}번 실행 · 좋아요 ${n(x.likes)}</small></span></a></li>`);
+  for (let i = ranks.length; i < 5; i++) ranks.push(`<li><a class="hb-rk empty" href="#drop"><span class="hb-rk-n">${i + 1}</span><span class="hb-rk-t">+</span><span class="hb-rk-i"><b>비어 있어요</b><small>내 앱을 올려 순위에 올라 보세요</small></span></a></li>`);
+  $('#topRow').innerHTML = ranks.join('');
+  $('#top').classList.remove('hidden');
   $('#featH').classList.remove('hidden');
   const href = '/game?id=' + encodeURIComponent(g.id);
   if (CFG.FEATURED_ID === g.id && CFG.FEATURED_LABEL) $('#featTag').textContent = CFG.FEATURED_LABEL;

@@ -476,3 +476,24 @@ footer a{color:#C9CCE6}
   .hb-feat-big{left:16px;top:14px;font-size:26px}
 }
 .hb-below .hb-feat-view{aspect-ratio:16/9}
+
+/* ── TOP 랭킹 ── */
+.hb-top-badge{display:inline-block;padding:2px 8px;margin-right:4px;background:var(--accent);color:var(--ink);border-radius:6px;font-size:.8em;box-shadow:0 3px 0 #9C7A12;text-shadow:none}
+.hb-sec-note{font-size:12px;color:var(--dim)}
+.hb-sec .hb-sec-note + a{margin-left:auto}
+.hb-rank{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.hb-rk{position:relative;display:flex;align-items:center;gap:10px;height:100%;padding:12px 12px 12px 8px;border-radius:12px;background:rgba(20,22,46,.92);border:2px solid var(--line);box-shadow:0 4px 0 #05061A;color:var(--text);text-decoration:none;transition:transform .15s,border-color .15s}
+.hb-rk:hover{color:var(--text);transform:translateY(-3px);border-color:var(--accent)}
+.hb-rk.first{border-color:var(--accent);background:linear-gradient(135deg,rgba(255,210,63,.16),rgba(20,22,46,.92) 60%)}
+.hb-rk-n{flex:none;width:34px;text-align:center;font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:34px;font-weight:700;line-height:1;color:transparent;-webkit-text-stroke:2px var(--sub)}
+.hb-rk.first .hb-rk-n{color:var(--accent);-webkit-text-stroke:0;text-shadow:0 3px 0 #9C7A12}
+.hb-rk-t{flex:none;position:relative;width:46px;height:46px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.12)}
+.hb-rk-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hb-rk-i{min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px}
+.hb-rk-i b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-rk-i small{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-rk.empty{border-style:dashed;background:rgba(20,22,46,.55);box-shadow:none}
+.hb-rk.empty .hb-rk-t{border:2px dashed var(--line);color:var(--dim)}
+.hb-rk.empty .hb-rk-i b{color:var(--dim)}
+@media (max-width:1100px){.hb-rank{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(220px,40%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.hb-rank li{scroll-snap-align:start}}
+@media (max-width:560px){.hb-rank{grid-auto-columns:78%}}
