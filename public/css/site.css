@@ -497,3 +497,40 @@ footer a{color:#C9CCE6}
 .hb-rk.empty .hb-rk-i b{color:var(--dim)}
 @media (max-width:1100px){.hb-rank{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(220px,40%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.hb-rank li{scroll-snap-align:start}}
 @media (max-width:560px){.hb-rank{grid-auto-columns:78%}}
+
+/* ── 양옆 카드 넘기기 (광장·라우드 노트 + 사업·이벤트 소식) ── */
+.hb-door.hb-car{position:relative;padding:0;gap:0;overflow:visible}
+.hb-car .hb-slides{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.hb-slide{grid-area:1/1;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:20px 20px 40px;color:var(--text);text-decoration:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.hb-slide.on{opacity:1;visibility:visible}
+.hb-slide:hover{color:var(--text)}
+.hb-slide:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:14px}
+.hb-hl-tag{align-self:flex-start;padding:3px 10px;border-radius:6px;background:var(--accent);color:var(--ink);font-size:12px;font-weight:900}
+.hb-hl-t{font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:21px;line-height:1.35;word-break:keep-all}
+.hb-hl-x{font-size:13px;color:var(--sub);line-height:1.6}
+.hb-hl-img{width:100%;aspect-ratio:16/7;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+.hb-hl .hb-door-go{margin-top:auto}
+.hb-car-dots{position:absolute;left:20px;bottom:14px;display:flex;gap:6px;z-index:2}
+.hb-car-dots button{width:8px;height:8px;padding:0;border:0;border-radius:2px;background:var(--line);cursor:pointer}
+.hb-car-dots button[aria-selected="true"]{width:20px;background:var(--accent)}
+.hb-car-btn{position:absolute;top:50%;translate:0 -50%;z-index:3;width:36px;height:52px;border-radius:10px;border:2px solid var(--line);background:rgba(12,14,40,.95);color:var(--accent);font-size:16px;cursor:pointer;box-shadow:0 4px 0 #05061A}
+.hb-car-btn:hover{border-color:var(--accent)}
+.hb-car-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hb-door-l .hb-car-btn{left:-20px}.hb-door-r .hb-car-btn{right:-20px}
+@media (max-width:1180px){.hb-door-l .hb-car-btn{left:6px}.hb-door-r .hb-car-btn{right:6px}.hb-car-btn{top:auto;bottom:8px;translate:none;width:30px;height:30px;font-size:12px}}
+@media (max-width:560px){.hb-slide{padding:14px 14px 34px;gap:6px}.hb-hl-t{font-size:15px}.hb-hl-x{display:none}.hb-car-dots{left:14px;bottom:12px}}
+
+/* ── TOP 랭킹 크게 ── */
+.hb-rank{gap:14px}
+.hb-rk{flex-direction:column;align-items:stretch;gap:12px;padding:16px;border-radius:16px}
+.hb-rk-n{position:absolute;left:12px;top:6px;width:auto;font-size:54px;z-index:2;text-shadow:0 4px 0 #05061A}
+.hb-rk.first .hb-rk-n{text-shadow:0 4px 0 #9C7A12,0 0 20px rgba(255,210,63,.5)}
+.hb-rk-t{width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;font-size:52px}
+.hb-rk.empty .hb-rk-t{font-size:34px}
+.hb-rk-i b{font-size:16px}
+.hb-rk-i small{font-size:12px}
+.hb-rk.first{box-shadow:0 4px 0 #05061A,0 0 30px rgba(255,210,63,.2)}
+.hb-rk.first .hb-rk-t::after{content:'👑';position:absolute;right:8px;top:6px;font-size:22px}
+@media (max-width:1100px){.hb-rank{grid-auto-columns:minmax(220px,34%)}}
+@media (max-width:560px){.hb-rank{grid-auto-columns:62%}.hb-rk-n{font-size:44px}}
+@media (max-width:1180px){.hb-door-l .hb-car-dots{left:auto;right:16px}}

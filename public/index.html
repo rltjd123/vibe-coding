@@ -31,12 +31,18 @@
     <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
     <p class="hb-lead">행성을 눌러 앱을 찾아가거나, 아래 칸에 내 앱을 올려 보세요.</p>
     <div class="hb-trio">
-      <a class="hb-door hb-door-l" href="/community">
-        <span class="hb-door-top"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="40" height="40"><span><small>유저 커뮤니티</small><b>광장</b></span></span>
-        <span class="hb-door-sub">앱 자랑 · 질문 · 같이 만들 사람</span>
-        <ul class="hb-door-list" id="doorCom"></ul>
-        <span class="hb-door-go">들어가기 →</span>
-      </a>
+      <div class="hb-door hb-door-l hb-car" data-side="left">
+        <div class="hb-slides">
+        <a class="hb-slide on" href="/community">
+          <span class="hb-door-top"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="40" height="40"><span><small>유저 커뮤니티</small><b>광장</b></span></span>
+          <span class="hb-door-sub">앱 자랑 · 질문 · 같이 만들 사람</span>
+          <ul class="hb-door-list" id="doorCom"></ul>
+          <span class="hb-door-go">들어가기 →</span>
+        </a>
+        </div>
+        <div class="hb-car-dots" role="tablist" aria-label="소식 넘기기"></div>
+        <button class="hb-car-btn" type="button" aria-label="다른 소식 보기">◀</button>
+      </div>
       <section class="hb-drop" id="drop" aria-label="앱 올리기">
         <div class="hb-stats hidden" id="stats" aria-label="라우드 현황"><div>오늘 올라온 앱<b id="stToday">-</b></div><div>전체 앱<b id="stApps">-</b></div><div>이용자<b id="stUsers">-</b></div></div>
         <img src="/img/hb/icon-step2-upload.webp" alt="" width="56" height="56">
@@ -46,12 +52,18 @@
         <label class="hb-go" for="file">파일 골라 올리기 →</label>
         <p class="hb-sub"><button type="button" class="linkbtn" id="paste">코드를 복사해 왔다면? 붙여넣기로 올리기</button> · <a href="/policy#make">AI로 만드는 법 보기</a></p>
       </section>
-      <a class="hb-door hb-door-r" href="/notes">
-        <span class="hb-door-top"><img src="/img/hb/icon-badge-staff.webp" alt="" width="40" height="40"><span><small>운영진 자료실</small><b>라우드 노트</b></span></span>
-        <span class="hb-door-sub">AI 소식 · 바이브코딩 팁 · 공지</span>
-        <ul class="hb-door-list" id="doorNote"></ul>
-        <span class="hb-door-go">들어가기 →</span>
-      </a>
+      <div class="hb-door hb-door-r hb-car" data-side="right">
+        <div class="hb-slides">
+        <a class="hb-slide on" href="/notes">
+          <span class="hb-door-top"><img src="/img/hb/icon-badge-staff.webp" alt="" width="40" height="40"><span><small>운영진 자료실</small><b>라우드 노트</b></span></span>
+          <span class="hb-door-sub">AI 소식 · 바이브코딩 팁 · 공지</span>
+          <ul class="hb-door-list" id="doorNote"></ul>
+          <span class="hb-door-go">들어가기 →</span>
+        </a>
+        </div>
+        <div class="hb-car-dots" role="tablist" aria-label="소식 넘기기"></div>
+        <button class="hb-car-btn" type="button" aria-label="다른 소식 보기">▶</button>
+      </div>
     </div>
     <div class="hb-below" id="below">
     <section class="hb-top hidden" id="top" aria-labelledby="topH">
@@ -256,6 +268,35 @@ api('/api/stats').then((d) => {
   $('#feat').classList.remove('hidden');
   fitFeat();
 })();
+
+// 양옆 카드 넘기기: 광장·라우드 노트 뒤에 config.js 의 HEADLINES(사업·이벤트 소식)를 붙인다
+document.querySelectorAll('.hb-car').forEach((car) => {
+  const side = car.dataset.side, box = car.querySelector('.hb-slides');
+  (CFG.HEADLINES || []).filter((h) => (h.side || 'right') === side).forEach((h) => {
+    const a = document.createElement('a');
+    a.className = 'hb-slide hb-hl'; a.href = h.url || '#';
+    if (/^https?:/.test(h.url || '') && !h.url.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.innerHTML = `<span class="hb-hl-tag">${esc(h.tag || '소식')}</span>${h.img ? `<img class="hb-hl-img" src="${esc(h.img)}" alt="">` : ''}<b class="hb-hl-t">${esc(h.title)}</b>${h.text ? `<span class="hb-hl-x">${esc(h.text)}</span>` : ''}<span class="hb-door-go">${esc(h.cta || '자세히 보기')} →</span>`;
+    box.appendChild(a);
+  });
+  const slides = [...box.children], dots = car.querySelector('.hb-car-dots'), btn = car.querySelector('.hb-car-btn');
+  if (slides.length < 2) { dots.remove(); btn.remove(); return; }
+  let cur = 0, timer = 0;
+  dots.innerHTML = slides.map((_, i) => `<button type="button" role="tab" aria-label="${i + 1}번째 소식"></button>`).join('');
+  const show = (i) => {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((el, k) => { el.classList.toggle('on', k === cur); el.tabIndex = k === cur ? 0 : -1; el.setAttribute('aria-hidden', String(k !== cur)); });
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-selected', String(k === cur)));
+  };
+  const auto = () => { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) timer = setInterval(() => !document.hidden && show(cur + 1), 6000); };
+  btn.addEventListener('click', () => { show(cur + 1); auto(); });
+  [...dots.children].forEach((d, k) => d.addEventListener('click', () => { show(k); auto(); }));
+  car.addEventListener('mouseenter', () => clearInterval(timer)); car.addEventListener('mouseleave', auto);
+  let sx = null;
+  car.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  car.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); auto(); } });
+  show(0); auto();
+});
 
 // 양옆 입구 카드: 최근 글 제목 5개 (좁은 화면은 3개)
 [['#doorCom', BOARD.community], ['#doorNote', BOARD.notes]].forEach(([sel, b]) => {
