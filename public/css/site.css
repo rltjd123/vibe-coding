@@ -219,3 +219,65 @@ footer a{color:#C9CCE6}
 .hb-page .board li:nth-child(2)::before{background:#C9CCE0;color:var(--ink)}
 .hb-page .board li:nth-child(3)::before{background:#D98A4B;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.hb-page .startbtn,.hb-page .stage .cover span{animation:none}}
+
+/* ── 첫 화면 양옆 입구 카드 (광장 · 라우드 노트) ── */
+.hb-trio{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px) minmax(0,1fr);gap:24px;align-items:center}
+.hb-trio .hb-drop{width:100%}
+.hb-door{width:100%;max-width:290px;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:16px;background:rgba(28,31,59,.9);border:2px solid var(--line);box-shadow:0 6px 0 #05061A;color:var(--text);text-decoration:none;transition:border-color .15s,translate .15s}
+.hb-door-l{justify-self:end}.hb-door-r{justify-self:start}
+.hb-door:hover{color:var(--text);border-color:var(--accent);translate:0 -3px}
+.hb-door:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hb-door-top{display:flex;align-items:center;gap:10px}
+.hb-door-top img{image-rendering:pixelated;flex:none}
+.hb-door-top small{display:block;font-size:12px;color:var(--dim);font-weight:700}
+.hb-door-top b{display:block;word-break:keep-all;white-space:nowrap;font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:20px;color:var(--accent)}
+.hb-door-sub{font-size:13px;color:var(--sub)}
+.hb-door-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.hb-door-list li{font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:12px;position:relative}
+.hb-door-list li::before{content:'';position:absolute;left:0;top:7px;width:5px;height:5px;background:var(--accent)}
+.hb-door-list .hb-door-empty{color:var(--dim)}
+.hb-door-go{align-self:flex-end;font-size:13px;font-weight:900;color:var(--accent)}
+@media (max-width:1180px){
+  .hb-trio{grid-template-columns:1fr 1fr;max-width:640px}
+  .hb-trio .hb-drop{grid-column:1/-1;order:-1}
+  .hb-door{max-width:none;justify-self:stretch}
+}
+@media (max-width:560px){
+  .hb-door-list{display:none}
+  .hb-door{padding:14px;gap:6px}
+  .hb-door-top b{font-size:16px}.hb-door-top img{width:30px;height:30px}.hb-door-top{gap:8px}
+  .hb-door-sub{font-size:12px}
+}
+
+/* ── 광장 · 라우드 노트 페이지 ── */
+.bd{max-width:860px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.bd h1{margin:0;font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:30px;color:var(--accent)}
+.bd-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bd-head p{margin:4px 0 0;color:var(--sub)}
+.bd-preview{margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,210,63,.1);border:1px dashed rgba(255,210,63,.5);color:#FFE27A;font-size:13px}
+.bd-list{margin:0;padding:0;list-style:none;border-radius:16px;background:var(--panel);border:2px solid var(--line);box-shadow:0 4px 0 #05061A;overflow:hidden}
+.bd-list li+li{border-top:1px solid var(--line)}
+.bd-list a{display:flex;flex-direction:column;gap:4px;padding:14px 18px;color:var(--text);text-decoration:none}
+.bd-list a:hover{background:var(--panel2);color:var(--text)}
+.bd-list b{font-size:16px}
+.bd-cat{align-self:flex-start;padding:2px 8px;border-radius:6px;background:var(--panel2);color:var(--accent);font-size:12px;font-weight:800}
+.bd-meta{margin:0;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.bd-staff{image-rendering:pixelated;vertical-align:-3px}
+.bd-empty{padding:28px 18px;text-align:center;color:var(--dim)}
+.bd-back{font-size:14px;font-weight:700}
+.bd-post,.bd-comments{padding:22px;border-radius:16px;background:var(--panel);border:2px solid var(--line);box-shadow:0 4px 0 #05061A;display:flex;flex-direction:column;gap:10px}
+.bd-post h1{font-size:24px;color:var(--text);line-height:1.35}
+.bd-body{white-space:pre-line;line-height:1.75;padding:8px 0}
+.bd-post .btn{align-self:flex-start}
+.bd-actions{display:flex;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.bd-actions .ibtn{color:var(--accent);min-height:40px;padding:0 10px}
+.bd-actions .ibtn:hover{background:var(--panel2)}
+.bd-comments h2{margin:0;font-size:16px}
+.bd-comments ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.bd-comments li{padding:10px 0;border-top:1px solid var(--line)}
+.bd-comments li:first-child{border-top:0}
+.bd-comments li b{font-size:13px;display:flex;align-items:center;gap:4px}
+.bd-comments li p{margin:2px 0 0;font-size:14px}
+.bd-cform{display:flex;gap:10px;align-items:flex-end}
+.bd-cform textarea{flex:1;resize:vertical}
+@media (max-width:560px){.bd h1{font-size:24px}.bd-post h1{font-size:20px}.bd-cform{flex-direction:column;align-items:stretch}}
