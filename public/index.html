@@ -131,11 +131,11 @@ async function load(q) {
   });
 })();
 
-// 양옆 입구 카드: 최근 글 제목 3개
+// 양옆 입구 카드: 최근 글 제목 5개 (좁은 화면은 3개)
 [['#doorCom', BOARD.community], ['#doorNote', BOARD.notes]].forEach(([sel, b]) => {
   const el = $(sel); if (!el) return;
   el.innerHTML = b.posts.length >= 3
-    ? b.posts.slice(0, 3).map((p) => `<li>${esc(p.title.replace(/^\[예시\]\s*/, ''))}</li>`).join('')
+    ? b.posts.slice(0, 5).map((p) => `<li><small>${esc(p.cat)}</small>${esc(p.title.replace(/^\[예시\]\s*/, ''))}</li>`).join('')
     : '<li class="hb-door-empty">첫 글을 남겨 보세요</li>';
 });
 
