@@ -225,8 +225,8 @@ footer a{color:#C9CCE6}
 .hb-trio .hb-drop{width:100%}
 .hb-door{width:100%;max-width:290px;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:16px;background:rgba(28,31,59,.9);border:2px solid var(--line);box-shadow:0 6px 0 #05061A;color:var(--text);text-decoration:none;transition:border-color .15s,translate .15s}
 .hb-door-l{justify-self:end}.hb-door-r{justify-self:start}
-/* 넓은 화면: 아래 끝은 업로드 칸에 맞추고 위쪽으로 1.75배 키운다 */
-@media (min-width:1181px){.hb-trio{align-items:stretch}.hb-door{margin-top:-135px;padding:22px}.hb-door-list{flex:1;gap:10px}.hb-door-list li{font-size:14px}.hb-door .hb-door-list li small{display:block}.hb-door-top img{width:48px;height:48px}.hb-door-top b{font-size:22px}}
+/* 넓은 화면: 업로드 칸과 같은 높이 (최근 글 3개) */
+@media (min-width:1181px){.hb-trio{align-items:stretch}.hb-door{padding:20px}.hb-door-list{flex:1;gap:8px}.hb-door-list li:nth-child(n+4){display:none}.hb-door-list li{font-size:14px}.hb-door .hb-door-list li small{display:block}.hb-door-top img{width:48px;height:48px}.hb-door-top b{font-size:22px}}
 .hb-door:hover{color:var(--text);border-color:var(--accent);translate:0 -3px}
 .hb-door:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .hb-door-top{display:flex;align-items:center;gap:10px}
