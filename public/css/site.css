@@ -565,3 +565,6 @@ footer.ftr{display:block;max-width:none;margin:0;padding:0;background:#08091A;bo
 .browse .faq{display:none}
 
 .hb-fp[hidden]{display:none}
+
+/* 하늘 그림은 첫 화면 높이에만 맞춘다. 아래 랭킹·대표 앱이 붙어 첫 화면 칸이 길어져도 그림이 확대되지 않게 */
+.hb-sky-layer{bottom:auto;height:calc(max(100svh, 820px) + 72px);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
