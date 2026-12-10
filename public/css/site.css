@@ -255,7 +255,7 @@ footer a{color:#C9CCE6}
 
 
 /* ── 첫 화면 대표 앱 (양옆 카드 아래, 언덕 위) ── */
-.hb-feat{width:min(1000px,100%);max-width:100%;box-sizing:border-box;margin-top:30px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-radius:18px;overflow:hidden;background:rgba(20,22,46,.94);border:3px solid var(--line);box-shadow:0 8px 0 #05061A,0 0 40px rgba(255,210,63,.12)}
+.hb-feat{width:100%;max-width:100%;box-sizing:border-box;margin-top:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);border-radius:18px;overflow:hidden;background:rgba(20,22,46,.94);border:3px solid var(--line);box-shadow:0 8px 0 #05061A,0 0 40px rgba(255,210,63,.12)}
 .hb-feat-view{position:relative;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0B0C1C}
 .hb-feat-view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:#0B0C1C}
 .hb-feat-view::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,12,28,.55));transition:background .2s}
@@ -453,3 +453,26 @@ footer a{color:#C9CCE6}
 .browse-tabs{margin-bottom:18px}
 .browse-tabs .chip{display:inline-flex;align-items:center;text-decoration:none}
 .browse-tabs .chip[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+
+/* ── 아래 묶음: 지금 뜨는 앱 띠 + 대표 앱 (Rosebud 느낌) ── */
+.hb-below{width:min(1000px,100%);max-width:100%;margin-top:40px;display:flex;flex-direction:column;gap:14px}
+.hb-sec{display:flex;align-items:baseline;gap:14px}
+.hb-sec h2{margin:0;font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:24px;text-shadow:0 3px 0 #05061A}
+.hb-sec a{font-size:13px;font-weight:800;color:var(--dim);text-decoration:none}
+.hb-sec a:hover{color:var(--accent)}
+.hb-sec-feat{margin-top:18px}
+.hb-top-row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px) / 5);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.hb-tc{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.1);box-shadow:0 4px 0 #05061A;text-decoration:none;transition:transform .15s,border-color .15s}
+.hb-tc:hover{transform:translateY(-3px);border-color:var(--accent)}
+.hb-tc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hb-tc-ini{font-size:46px;font-weight:900;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+.hb-tc b{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(5,6,26,.85));color:#fff;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-feat-big{position:absolute;left:28px;top:24px;z-index:2;pointer-events:none;font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:clamp(30px,4.2vw,58px);font-weight:700;line-height:1.1;color:#fff;text-shadow:0 4px 0 #05061A,0 0 24px rgba(5,6,26,.8)}
+.hb-feat-big i{font-style:normal;color:var(--accent)}
+.hb-feat-big em{font-style:normal;color:var(--accent)}
+@media (max-width:720px){
+  .hb-top-row{grid-auto-columns:42%}
+  .hb-sec h2{font-size:19px}
+  .hb-feat-big{left:16px;top:14px;font-size:26px}
+}
+.hb-below .hb-feat-view{aspect-ratio:16/9}
