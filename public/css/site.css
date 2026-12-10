@@ -332,3 +332,27 @@ footer a{color:#C9CCE6}
   .hb-feat-info{padding:18px}
   .hb-feat-info h2{font-size:21px}
 }
+
+/* ── 제목 위 쇼케이스: 라우드에서 만드는 것들 (Tripo식 부채꼴 카드) ── */
+.hb-show{position:relative;width:min(1180px,100%);height:330px;margin-top:6px;pointer-events:none}
+.hb-sc{position:absolute;margin:0;padding:8px 8px 0;border-radius:16px;background:rgba(28,31,59,.92);border:2px solid var(--line);box-shadow:0 8px 0 #05061A,0 18px 40px rgba(0,0,0,.35);animation:hbsc 6s ease-in-out infinite}
+.hb-sc img{display:block;width:100%;height:auto;border-radius:10px;image-rendering:pixelated}
+.hb-sc figcaption{padding:8px 4px 10px;text-align:center;font-family:Galmuri11,'Noto Sans KR',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+.hb-sc-c{width:330px;left:50%;top:0;translate:-50% 0;--r:0deg;z-index:2}
+.hb-sc-c figcaption{color:var(--accent);font-size:16px}
+.hb-sc-l1{width:220px;left:calc(50% - 420px);top:70px;--r:-9deg;animation-delay:-1.5s}
+.hb-sc-r1{width:220px;left:calc(50% + 200px);top:70px;--r:9deg;animation-delay:-3s}
+.hb-sc-l2{width:190px;left:calc(50% - 600px);top:150px;--r:-18deg;animation-delay:-4.5s;opacity:.85}
+.hb-sc-r2{width:190px;left:calc(50% + 410px);top:150px;--r:18deg;animation-delay:-2.2s;opacity:.85}
+.hb-sc{rotate:var(--r)}
+@keyframes hbsc{50%{transform:translateY(-10px)}}
+.hb-show + .hb-title{margin-top:0}
+@media (max-width:1180px){.hb-sc-l2,.hb-sc-r2{display:none}.hb-sc-l1{left:calc(50% - 390px)}.hb-sc-r1{left:calc(50% + 170px)}}
+@media (max-width:820px){
+  .hb-show{height:190px}
+  .hb-sc-c{width:200px}
+  .hb-sc-l1,.hb-sc-r1{width:130px;top:46px}
+  .hb-sc-l1{left:calc(50% - 205px)}.hb-sc-r1{left:calc(50% + 75px)}
+  .hb-sc figcaption{font-size:12px;padding:5px 2px 7px}.hb-sc-c figcaption{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.hb-sc{animation:none}}
