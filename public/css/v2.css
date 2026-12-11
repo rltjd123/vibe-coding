@@ -256,3 +256,12 @@ body:not(.browse) #gtabs .gt[data-t=played],body:not(.browse) #gtabs .gt[data-t=
 body.browse .gmore{display:none}
 .fh{margin:12px 0 18px;font-size:30px;letter-spacing:-.8px;font-weight:700}
 @media(max-width:600px){.fh{font-size:24px}}
+
+/* 첫 화면 아래 경계: 하늘빛·붉은 빛이 흰 바탕으로 자연스럽게 녹아들게 */
+.hero{background:linear-gradient(180deg,#F7FBFF 0%,#EEF6FF 50%,#F6FAFF 78%,#fff 100%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:240px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.9) 75%,#fff 100%)}
+.hero>*:not(.wave){z-index:1}
+.wave{-webkit-mask-image:linear-gradient(#000 60%,transparent 96%);mask-image:linear-gradient(#000 60%,transparent 96%)}
+.hero+.wrap,.hero~.wrap{position:relative;z-index:2}
+body:not(.browse) main.wrap{margin-top:-72px}
