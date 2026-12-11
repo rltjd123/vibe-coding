@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-label="LOUD"><g transform="translate(-192 -422)" fill="#FFFFFF">
+<path d="M192 422h44v136h76v44H192z"/>
+<circle cx="430" cy="512" r="70" fill="none" stroke="#9B85FF" stroke-width="40"/><circle cx="430" cy="512" r="22" fill="#9B85FF"/>
+<path d="M548 422h44v120a16 16 0 0 0 32 0V422h44v120a60 60 0 0 1-120 0z"/>
+<path fill-rule="evenodd" d="M696 422h46a90 90 0 0 1 0 180h-46zM740 466v92a46 46 0 0 0 0-92z"/></g></svg>

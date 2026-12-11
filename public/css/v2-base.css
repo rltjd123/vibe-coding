@@ -113,3 +113,7 @@ body{background:#fff}
 select.fld{appearance:auto;height:44px}
 .btn.danger{background:#fff;border:1px solid #F5B5B5;color:#D33}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* LOUD 워드마크 로고 */
+.brand .wm{display:block;height:24px;width:auto}
+.f2-logo{display:inline-block;margin-bottom:22px}.f2-logo img{display:block;height:30px;width:auto}
