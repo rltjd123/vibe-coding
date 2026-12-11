@@ -73,16 +73,16 @@ if (!browse) {
   const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
   const num = (n, x, y, c) => { const s = String(Math.floor(n)).padStart(5, '0'); g.fillStyle = c; for (let k = 0; k < s.length; k++) { const d = DIG[+s[k]]; for (let p = 0; p < 15; p++) if (d[p] === '1') g.fillRect(x + k * 4 + (p % 3), y + Math.floor(p / 3), 1, 1); } };
   let best = 0; try { best = +localStorage.getItem('loud-plane-best') || 0; } catch (e) {}
-  let st = 'idle', y = GY - 5, vy = 0, sp = 1.6, score = 0, obs = [], clouds = [[30, 5], [100, 10], [150, 3]], nextIn = 60, tick = 0, last = 0, acc = 0;
-  function reset() { st = 'run'; y = GY - 5; vy = 0; sp = 1.6; score = 0; obs = []; nextIn = 50; hint.textContent = '스페이스바나 화면을 눌러 점프 · 빨간 버그와 주황 오류 블록을 피하세요'; }
+  let st = 'idle', y = GY - 5, vy = 0, sp = 1, score = 0, obs = [], clouds = [[30, 5], [100, 10], [150, 3]], nextIn = 60, tick = 0, last = 0, acc = 0;
+  function reset() { st = 'run'; y = GY - 5; vy = 0; sp = 1; score = 0; obs = []; nextIn = 70; hint.textContent = '점프해서 버그와 오류 블록을 피하세요'; }
   function jump() { if (st !== 'run') { reset(); return; } if (y >= GY - 5 - 0.01) vy = -2.9; }
   function step() {
     tick++;
     for (const c of clouds) { c[0] -= st === 'run' ? sp * 0.25 : 0.15; if (c[0] < -10) c[0] = W + Math.random() * 30; }
     if (st !== 'run') return;
     vy += 0.2; y = Math.min(GY - 5, y + vy); if (y >= GY - 5) vy = 0;
-    sp = Math.min(4.2, 1.6 + score / 900); score += sp * 0.25;
-    if (--nextIn <= 0) { const flying = score > 150 && Math.random() < 0.3; obs.push(flying ? { k: 'err', x: W + 2, y: GY - 14 - Math.floor(Math.random() * 3), w: 6, h: 6 } : { k: 'bug', x: W + 2, y: GY - 5, w: 7, h: 5 }); nextIn = 34 + Math.floor(Math.random() * 46) - Math.min(18, score / 60); }
+    sp = Math.min(3.6, 1 + Math.pow(score / 650, 1.15));   // 처음엔 천천히, 점수가 오를수록 점점 빨라진다 score += sp * 0.25;
+    if (--nextIn <= 0) { const flying = score > 300 && Math.random() < 0.3; obs.push(flying ? { k: 'err', x: W + 2, y: GY - 14 - Math.floor(Math.random() * 3), w: 6, h: 6 } : { k: 'bug', x: W + 2, y: GY - 5, w: 7, h: 5 }); nextIn = Math.max(32, Math.round((60 + Math.random() * 60) / Math.sqrt(sp)) - Math.min(14, score / 90)); }
     for (const o of obs) o.x -= sp;
     obs = obs.filter((o) => o.x > -10);
     // 부딪힘(조금 너그럽게)
@@ -197,24 +197,37 @@ function newest(g) {
   a.innerHTML = `<img class="ic" src="/img/v2/spark.webp" alt=""><span><b>${esc(g.name)}</b><small>${esc(ago(g.created_at) || '방금')} · 만든 사람 ${esc(g.nickname || '')} · ${num(g.plays)}번 실행</small></span>`;
 }
 
-// 사방에서 펼치기: 둘레 창은 가운데 쪽에서 출발해 제자리로
-const stg = $('#stg'), sats = [...stg.querySelectorAll('.sat')];
-sats.forEach((w, i) => { const [x, y] = w.dataset.from.split(',').map(Number); w.style.transform = `translate(${x}px,${y}px) scale(.7)`; w.style.transitionDelay = (0.25 + i * 0.09) + 's'; });
-function openStage(v) { stg.classList.toggle('open', v); }
+// 사방에서 펼치기: 둘레 창 4개가 가운데 창 뒤에 겹쳐 있다가 네 방향으로 펼쳐진다
+const stg = $('#stg'), mainW = stg.querySelector('.main'), sats = [...stg.querySelectorAll('.sat')];
+const wideStage = () => matchMedia('(min-width:981px)').matches;
+function measure() {   // 각 창이 가운데 창 한가운데에서 출발하도록 거리 계산
+  const cx = mainW.offsetLeft + mainW.offsetWidth / 2, cy = mainW.offsetTop + mainW.offsetHeight / 2;
+  sats.forEach((w) => { const dx = cx - (w.offsetLeft + w.offsetWidth / 2), dy = cy - (w.offsetTop + w.offsetHeight / 2);
+    w.style.setProperty('--from', `translate(${Math.round(dx * 0.9)}px,${Math.round(dy * 0.9)}px) scale(.5)`); });
+}
+let readyT = 0;
+function openStage(v) {
+  clearTimeout(readyT); stg.classList.remove('ready');
+  stg.querySelectorAll('.win.front').forEach((o) => o.classList.remove('front'));
+  sats.forEach((w, i) => { w.style.transitionDelay = v ? (0.45 + i * 0.12) + 's' : '0s'; });
+  mainW.style.transitionDelay = '0s';
+  stg.classList.toggle('open', v);
+  if (v) readyT = setTimeout(() => stg.classList.add('ready'), 1900);
+}
 window.openStage = openStage;
-const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { openStage(true); io.disconnect(); } }, { threshold: 0.35 });
-io.observe(stg);
-$('#replay').onclick = () => { openStage(false); setTimeout(() => openStage(true), 450); };
-// 마우스를 올린 창을 맨 앞으로
-let topZ = 10;
-stg.querySelectorAll('.win').forEach((w) => w.addEventListener('pointerenter', () => { stg.querySelectorAll('.win.front').forEach((o) => o.classList.remove('front')); w.classList.add('front'); }));
-stg.addEventListener('pointerleave', () => stg.querySelectorAll('.win.front').forEach((o) => o.classList.remove('front')));
-// 마우스 따라 살짝 깊이감
-const fine = matchMedia('(pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (fine) stg.addEventListener('mousemove', (e) => { if (!stg.classList.contains('open')) return; const b = stg.getBoundingClientRect(), dx = (e.clientX - b.left) / b.width - 0.5, dy = (e.clientY - b.top) / b.height - 0.5;
-  sats.forEach((w, i) => { const d = [14, 22, 18, 26][i]; w.style.transitionDelay = '0s'; w.style.transform = `translate(${dx * d}px,${dy * d}px)`; });
-  stg.querySelector('.main').style.transform = `translate(${dx * -6}px,${dy * -6}px)`; });
-
+measure(); addEventListener('resize', measure);
+// 화면에 절반쯤 들어오면 펼치고, 위로 다시 올라가 안 보이면 접어 두었다가 다음에 또 펼친다
+new IntersectionObserver(([e]) => {
+  if (e.intersectionRatio >= 0.45 && !stg.classList.contains('open')) openStage(true);
+  else if (!e.isIntersecting && e.boundingClientRect.top > 0) openStage(false);
+}, { threshold: [0, 0.45] }).observe(stg);
+$('#replay').onclick = () => { openStage(false); setTimeout(() => openStage(true), 500); };
+// 마우스를 올린 창 하나만 앞으로 (다 펼쳐진 뒤에만)
+stg.querySelectorAll('.win').forEach((w) => {
+  w.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch' || !wideStage() || !stg.classList.contains('ready')) return;
+    stg.querySelectorAll('.win.front').forEach((o) => o.classList.remove('front')); w.classList.add('front'); });
+  w.addEventListener('pointerleave', () => w.classList.remove('front'));
+});
 
 // 목표 + 이용 방법: 스크롤에 따라 왼쪽 단계와 오른쪽 화면이 바뀐다
 const PS = [
