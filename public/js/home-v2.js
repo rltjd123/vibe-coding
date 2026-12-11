@@ -268,15 +268,18 @@ let pi = 0; const pnav = $('#pnav'), ptext = $('#ptext'), pview = $('#pview'), p
 pnav.innerHTML = PS.map((s, i) => `<button role="tab" data-i="${i}" aria-selected="${i === 0}">${s[0]}</button>`).join('');
 ptext.innerHTML = PS.map((s, i) => `<p class="${i === 0 ? 'on' : ''}">${s[1]}<span>${s[2]}</span></p>`).join('');
 pview.innerHTML = PS.map((s, i) => `<div class="scene ${i === 0 ? 'on' : ''}" data-t="${i + 1}. ${s[1]}">${s[3]}</div>`).join('');
-function setStep(i) { if (i === pi) return; pi = i;
-  pnav.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === i));
+// 페이지 스크롤은 막지 않는다: 단계는 누르거나, 화면에 보이는 동안 6초마다 저절로 넘어간다
+pnav.querySelectorAll('button').forEach((b) => b.insertAdjacentHTML('afterbegin', '<i></i>'));
+function setStep(i) { pi = i;
+  pnav.querySelectorAll('button').forEach((b, k) => { b.setAttribute('aria-selected', k === i); const bar = b.querySelector('i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; });
   ptext.querySelectorAll('p').forEach((p, k) => p.classList.toggle('on', k === i));
   pview.querySelectorAll('.scene').forEach((p, k) => p.classList.toggle('on', k === i)); }
-const wide = matchMedia('(min-width: 901px)');
-addEventListener('scroll', () => { if (!wide.matches) return; const b = psc.getBoundingClientRect(), span = b.height - innerHeight + 64;
-  const u = Math.min(0.999, Math.max(0, (64 - b.top) / Math.max(1, span))); setStep(Math.floor(u * PS.length)); }, { passive: true });
-pnav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i;
-  const top = psc.getBoundingClientRect().top + scrollY - 64, span = psc.offsetHeight - innerHeight + 64; scrollTo({ top: top + span * (i + 0.5) / PS.length, behavior: 'smooth' }); setStep(i); });
+const STEP_MS = 6000; let pseen = false, phold = false, pt = 0;
+const ptick = () => { clearTimeout(pt); if (pseen && !phold) pt = setTimeout(() => { setStep((pi + 1) % PS.length); ptick(); }, STEP_MS); };
+const hold = (v) => { phold = v; psc.classList.toggle('hold', v || !pseen); ptick(); };
+new IntersectionObserver(([e]) => { pseen = e.isIntersecting; psc.classList.toggle('hold', !pseen || phold); ptick(); }, { threshold: 0.4 }).observe(psc);
+psc.addEventListener('pointerenter', () => hold(true)); psc.addEventListener('pointerleave', () => hold(false));
+pnav.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; setStep(+b.dataset.i); ptick(); });
 window.setStep = setStep;
 
 // ── 올라온 앱 칸 ──
