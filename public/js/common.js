@@ -256,3 +256,16 @@ async function copyFixPrompt(code) {
 }
 
 document.addEventListener('DOMContentLoaded', renderHeader);
+
+// ── 새 디자인 앱 카드 (게임 화면 등에서 사용) ──
+const V2C = {
+  hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; },
+  cover(id) { return ['t-game', 't-quiz', 't-life', 't-draw'][V2C.hash(id) % 4]; },
+  avatar(who) { return '/img/v2/av' + (V2C.hash(who || '?') % 6) + '.webp'; },
+  num(v) { return Number(v || 0).toLocaleString('ko-KR'); },
+};
+function gameCard(g, i, ranked) {
+  const by = g.nickname || '';
+  return `<a class="gc" href="/game?id=${encodeURIComponent(g.id)}"><div class="gth"><img class="cv" src="/img/v2/${V2C.cover(g.id)}.webp" alt="" loading="lazy">${g.has_logo ? `<img class="logo" src="/logo/${encodeURIComponent(g.id)}" alt="" loading="lazy">` : `<span class="ttl">${esc(g.name)}</span>`}${ranked && i < 3 ? `<img class="medal" src="/img/v2/m${i + 1}.webp" alt="${i + 1}위">` : ''}<span class="pl"><img src="/img/v2/i-play.webp" alt=""></span>${g.staff ? '<span class="staff">운영진</span>' : ''}</div>
+    <b>${esc(g.name)}</b><div class="meta"><img class="ga" src="${V2C.avatar(by)}" alt=""><span>${esc(by)}</span><span>${(g.plays || 0) >= 60 ? '<img class="hot" src="/img/v2/fire.webp" alt="인기">' : '▶ '}${V2C.num(g.plays)}회</span></div></a>`;
+}

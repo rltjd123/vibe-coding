@@ -136,32 +136,8 @@ body{background:#fff}
 .gbar .sort{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#F6F7F9}
 .gbar .sort button{border:0;background:none;padding:5px 12px;font-size:12.5px}
 .gbar .sort button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,17,21,.1)}
-.ggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-.gc{position:relative;padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:block;transition:background .2s}
-.gc:nth-child(4n){border-right:0}
-.gc:hover{background:#FAFBFC}
-.gth{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;display:grid;place-items:center;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
-.gc:hover .gth{transform:translateY(-4px);box-shadow:0 16px 34px rgba(15,17,21,.14)}
-.gth .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.gth .ttl{position:relative;max-width:70%;text-align:center;font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 14px rgba(30,10,70,.55),0 1px 2px rgba(30,10,70,.35);line-height:1.2}
-.gth .medal{position:absolute;left:8px;top:6px;width:40px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
-.gth .new img{width:14px;vertical-align:-2px;margin-right:2px}
-.gth .pl img{width:20px}
-.gc .meta .ga{width:18px;height:18px}
-.gc .meta .hot{width:15px;vertical-align:-2px;margin-right:2px}
-.gempty img{width:180px;margin-bottom:8px}
-.gth .pl{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:15px;color:var(--ink);opacity:0;transform:scale(.8);transition:.25s}
-.gc:hover .gth .pl{opacity:1;transform:none}
-.gth .tag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.88);color:var(--ink)}
-.gth .new{position:absolute;right:10px;top:10px;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;background:#FF5A3C;color:#fff}
-.gc b{display:block;margin-top:12px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gc .meta{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--sub)}
-.gc .meta i{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none}
-.gc .meta span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gmore{display:flex;justify-content:center;padding:22px;border-top:0}
 .gmore button{height:42px;padding:0 22px;border-radius:999px;border:1px solid #D9DBE0;background:#fff;font-weight:600;font-size:14px}
-.gempty{grid-column:1/-1;padding:50px;text-align:center;color:var(--sub)}
-@media(max-width:1000px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.gc:nth-child(4n){border-right:1px solid var(--line)}.gc:nth-child(2n){border-right:0}}
 @media(max-width:600px){.gl .head{padding:40px 22px 20px}.gbar{padding:0 22px 18px}.gbar .sp{display:none}.gc{padding:12px}.gc b{font-size:14px}.gc .meta span:nth-child(2){display:none}}
 
 
@@ -251,8 +227,6 @@ body.browse #games{margin-top:28px}
 .gsearch{display:flex;gap:8px;padding:0 48px 18px}
 .gsearch .fld{max-width:420px}
 @media(max-width:600px){.gsearch{padding:0 22px 16px}}
-.gth .logo{position:relative;width:34%;max-width:110px;aspect-ratio:1;border-radius:22%;object-fit:cover;box-shadow:0 10px 24px rgba(0,0,30,.25)}
-.gc .staff{position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:7px}
 
 /* ── 실제 사이트용 보정 ── */
 label.plus,label.go{cursor:pointer}
@@ -276,7 +250,5 @@ a.card2{color:inherit;text-decoration:none}
 body:not(.browse) #gtabs .gt[data-t=played],body:not(.browse) #gtabs .gt[data-t=search]{display:none}
 .gmoreb{display:inline-flex;align-items:center;height:42px;padding:0 22px;border-radius:999px;border:1px solid #D9DBE0;background:#fff;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}
 body.browse .gmore{display:none}
-.gc{color:inherit;text-decoration:none}
-.gth .ini{position:relative;font-size:44px;font-weight:800;color:#fff;text-shadow:0 2px 14px rgba(30,10,70,.4)}
 .fh{margin:12px 0 18px;font-size:30px;letter-spacing:-.8px;font-weight:700}
 @media(max-width:600px){.fh{font-size:24px}}

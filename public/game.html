@@ -4,43 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>앱</title>
-<link rel="icon" type="image/png" sizes="32x32" href="/img/hb/favicon-32.png">
-<link rel="apple-touch-icon" href="/img/hb/apple-touch-icon.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
-<link rel="stylesheet" href="/css/site.css">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/v2/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/v2/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="/css/v2-base.css">
+<link rel="stylesheet" href="/css/v2-pages.css">
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
 </head>
-<body class="hb-page">
-<div class="hb-sky" aria-hidden="true"></div>
-<div class="wrap">
-  <header id="hdr"></header>
+<body class="v2 sub">
+<main class="sub-wrap gp">
   <div class="notice hidden" id="notice" role="status"></div>
-  <div class="remixbar hidden" id="remixOf"></div>
+  <div class="notice remixbar hidden" id="remixOf"></div>
 
   <div class="playrow" id="page">
     <div class="playmain">
       <section class="stage" aria-label="앱">
         <div class="frame" id="frame">
           <div class="cover" id="cover">
-            <button class="startbtn" id="start" type="button" aria-label="앱 시작"><img src="/img/hb/float-play.webp" alt="" width="112" height="112"></button>
+            <button class="startbtn" id="start" type="button" aria-label="앱 시작"><img src="/img/v2/i-play.webp" alt=""></button>
+            <b class="cv-name" id="cvName"></b>
             <span>눌러서 시작</span>
           </div>
         </div>
         <div class="bar">
           <span class="ico" id="ico"></span>
           <div class="ttl"><b id="gname">불러오는 중…</b><span id="gby"></span></div>
-          <button class="ibtn" id="like" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/></svg><span id="likeN">좋아요</span></button>
+          <div class="acts"><button class="ibtn" id="like" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 11v9H4v-9z"/><path d="M7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/></svg><span id="likeN">좋아요</span></button>
           <button class="ibtn" id="dislike" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 13V4H4v9z"/><path d="M7 13l4 8c1.5 0 2.5-1 2.5-2.5V15h5a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.3 4H7"/></svg><span id="dislikeN">싫어요</span></button>
           <button class="ibtn" id="share" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>링크 복사</button>
           <button class="ibtn" id="report" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>신고</button>
-          <button class="ibtn" id="full" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체화면</button>
+          <button class="ibtn" id="full" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>전체화면</button></div>
         </div>
       </section>
       <section class="info" aria-label="앱 설명">
         <h3>앱 설명</h3><p id="gdesc"></p>
-        <h3>사용 방법</h3><div class="chips" id="gctl" style="margin-bottom:10px"></div><p id="ghow"></p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <h3>사용 방법</h3><div class="ctl" id="gctl"></div><p id="ghow"></p>
+        <div class="own">
           <button class="btn ghost hidden" id="remix" type="button">이 앱 고쳐 만들기 (리믹스)</button>
           <button class="btn hidden" id="upd" type="button">새 버전 올리기</button>
           <button class="btn danger hidden" id="del" type="button">이 앱 지우기</button>
@@ -48,20 +48,23 @@
       </section>
     </div>
     <aside class="playside" aria-label="순위표와 다른 앱">
-      <section class="side-card hidden" id="boardCard" aria-label="순위표">
-        <h3>순위표</h3>
+      <section class="sidecard hidden" id="boardCard" aria-label="순위표">
+        <h3><img src="/img/v2/trophy.webp" alt="">순위표</h3>
         <ol class="board" id="board"></ol>
-        <p class="hint" id="boardMsg" style="text-align:left;margin-top:8px"></p>
+        <p class="hint" id="boardMsg"></p>
       </section>
-      <div class="games side" id="side"></div>
+      <section class="sidecard" aria-label="인기 앱">
+        <h3><img src="/img/v2/fire.webp" alt="">지금 인기 앱</h3>
+        <div class="minis" id="side"></div>
+      </section>
     </aside>
   </div>
 
-  <section aria-label="앱 더 보기">
-    <div class="sec-h" style="margin-bottom:14px"><h2>다른 사람들이 올린 앱</h2></div>
-    <div class="games" id="more"></div>
+  <section class="moresec" aria-label="앱 더 보기">
+    <div class="mhead"><h2>다른 사람들이 올린 앱</h2><a href="/?tab=popular">전체 보기 →</a></div>
+    <div class="ggrid" id="more"></div>
   </section>
-</div>
+</main>
 <footer id="ftr"></footer>
 
 <script>
@@ -89,17 +92,18 @@ async function init() {
     d = await api('/api/games/' + encodeURIComponent(id));
     game = d.game; myVote = d.myVote;
   } catch (e) {
-    $('#page').innerHTML = `<div class="empty" style="flex:1">${esc(e.message)} <a href="/">홈으로</a></div>`;
+    $('#page').innerHTML = `<div class="gempty" style="border:1px solid var(--line);border-radius:20px"><img src="/img/v2/empty.webp" alt=""><br>${esc(e.message)} <a href="/" style="color:var(--sky);font-weight:600">홈으로</a></div>`;
     return;
   }
   document.title = `${game.name} · ${CFG.SITE_NAME}`;
-  $('#gname').textContent = game.name;
+  $('#gname').textContent = game.name; $('#cvName').textContent = game.name;
+  $('#frame').style.setProperty('--cv', `url(/img/v2/${V2C.cover(game.id)}.webp)`);
   $('#gby').textContent = '제작: ' + game.nickname + (game.staff ? ' · 운영진' : '');
-  const ico = $('#ico'); ico.style.background = colorOf(game.id);
-  ico.innerHTML = game.has_logo ? `<img src="/logo/${game.id}" alt="">` : esc([...game.name][0] || '?');
+  const ico = $('#ico');
+  ico.innerHTML = game.has_logo ? `<img src="/logo/${game.id}" alt="">` : `<img src="/img/v2/${V2C.cover(game.id)}.webp" alt=""><i>${esc([...game.name][0] || '?')}</i>`;
   $('#gdesc').textContent = game.description || '설명이 없어요.';
   $('#ghow').textContent = game.howto || '';
-  $('#gctl').innerHTML = game.controls.split(',').filter(Boolean).map((c) => `<span class="chip ro">${CTL[c] || ''}</span>`).join('');
+  $('#gctl').innerHTML = game.controls.split(',').filter(Boolean).map((c) => `<span>${CTL[c] || ''}</span>`).join('');
   paintVotes();
 
   const n = $('#notice');
@@ -139,7 +143,7 @@ async function loadBoard() {
     const d = await api(`/api/games/${id}/scores`);
     if (!d.top.length) return;   // 점수를 보내는 앱만 순위표를 보여 준다
     $('#boardCard').classList.remove('hidden');
-    $('#board').innerHTML = d.top.map((t) => `<li><span>${esc(t.nickname)}</span><b>${Number(t.best).toLocaleString('ko-KR')}</b></li>`).join('');
+    $('#board').innerHTML = d.top.map((t, i) => `<li>${i < 3 ? `<img src="/img/v2/m${i + 1}.webp" alt="${i + 1}위">` : `<em>${i + 1}</em>`}<img class="av" src="${V2C.avatar(t.nickname)}" alt=""><span>${esc(t.nickname)}</span><b>${Number(t.best).toLocaleString('ko-KR')}</b></li>`).join('');
     $('#boardMsg').textContent = d.mine != null ? `내 최고 점수: ${Number(d.mine).toLocaleString('ko-KR')}` : '';
   } catch {}
 }
@@ -165,7 +169,7 @@ $('#start').addEventListener('click', () => {
   f.setAttribute('sandbox', CFG.GAME_SANDBOX);   // 사이트 쿠키·저장소에 접근하지 못하게 격리
   f.setAttribute('allow', 'fullscreen');
   f.title = game.name; f.src = '/play/' + encodeURIComponent(id);
-  $('#cover').remove(); $('#frame').appendChild(f); f.focus();
+  $('#cover').remove(); $('#frame').classList.add('running'); $('#frame').appendChild(f); f.focus();
   onGameMessage(f, (type, value) => { if (type === 'score') onScore(value); });
   Played.add(game);
   api(`/api/games/${id}/play`, { method: 'POST' }).catch(() => {});
@@ -201,7 +205,7 @@ $('#remix').onclick = async () => {
 $('#upd').onclick = () => {
   const live = game.status === 'approved';
   const m = openModal(`<h2>새 버전 올리기</h2>
-    <p style="font-size:14px;color:var(--dim);margin:0 0 12px">${live
+    <p style="font-size:14px;color:var(--sub);margin:0 0 12px">${live
       ? '지금 버전은 그대로 공개되고, 운영자가 새 버전을 확인하면 바뀌어요. 주소·좋아요·플레이 수·순위표는 그대로 이어져요.'
       : '앱 파일을 바로 바꾸고, 다시 검토 대기로 들어가요.'}</p>
     <label class="lbl" for="uf">새 앱 파일 (HTML, 5MB까지)</label>
@@ -234,8 +238,10 @@ $('#del').onclick = async () => {
 init();
 api('/api/games?sort=popular').then((d) => {
   const others = d.games.filter((g) => g.id !== id);
-  fillGrid($('#side'), others.slice(0, 12));
-  fillGrid($('#more'), others.slice(12), 9);
+  $('#side').innerHTML = others.slice(0, 5).map((g, i) => `<a class="mini" href="/game?id=${encodeURIComponent(g.id)}"><span class="th"><img src="/img/v2/${V2C.cover(g.id)}.webp" alt="">${g.has_logo ? `<img class="lg" src="/logo/${encodeURIComponent(g.id)}" alt="">` : ''}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(g.nickname || '')} · ${V2C.num(g.plays)}회</small></span><em>${i + 1}</em></a>`).join('')
+    || '<p class="hint">아직 다른 앱이 없어요.</p>';
+  const rest = others.slice(5, 13);
+  $('#more').innerHTML = rest.length ? rest.map((g) => gameCard(g)).join('') : '<div class="gempty"><img src="/img/v2/empty.webp" alt=""><br>아직 다른 앱이 많지 않아요. <a href="/#drop" style="color:var(--sky);font-weight:600">내 앱 올리기 →</a></div>';
 }).catch(() => {});
 </script>
 </body>

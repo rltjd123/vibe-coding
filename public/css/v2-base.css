@@ -78,3 +78,38 @@ body{background:#fff}
 .f2-bot a{color:#A9ADB6}.f2-bot a:hover{color:#fff}
 @media(max-width:600px){.f2-in{padding:36px 20px 28px}.f2-mail{font-size:18px}.f2-top nav{gap:8px 18px;font-size:13.5px}}
 .pill{display:inline-block;font-size:12px;font-weight:600;color:var(--sky);background:#EAF2FF;padding:3px 9px;border-radius:7px}
+
+/* ── 앱 카드 격자 (첫 화면·게임 화면 공용) ── */
+.ggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.gc{position:relative;padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:block;transition:background .2s}
+.gc:nth-child(4n){border-right:0}
+.gc:hover{background:#FAFBFC}
+.gth{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;display:grid;place-items:center;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.gc:hover .gth{transform:translateY(-4px);box-shadow:0 16px 34px rgba(15,17,21,.14)}
+.gth .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gth .ttl{position:relative;max-width:70%;text-align:center;font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 14px rgba(30,10,70,.55),0 1px 2px rgba(30,10,70,.35);line-height:1.2}
+.gth .medal{position:absolute;left:8px;top:6px;width:40px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.gth .new img{width:14px;vertical-align:-2px;margin-right:2px}
+.gth .pl img{width:20px}
+.gc .meta .ga{width:18px;height:18px}
+.gc .meta .hot{width:15px;vertical-align:-2px;margin-right:2px}
+.gempty img{width:180px;margin-bottom:8px}
+.gth .pl{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:15px;color:var(--ink);opacity:0;transform:scale(.8);transition:.25s}
+.gc:hover .gth .pl{opacity:1;transform:none}
+.gth .tag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.88);color:var(--ink)}
+.gth .new{position:absolute;right:10px;top:10px;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;background:#FF5A3C;color:#fff}
+.gc b{display:block;margin-top:12px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .meta{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--sub)}
+.gc .meta i{width:16px;height:16px;border-radius:50%;display:inline-block;flex:none}
+.gc .meta span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gempty{grid-column:1/-1;padding:50px;text-align:center;color:var(--sub)}
+.gth .logo{position:relative;width:34%;max-width:110px;aspect-ratio:1;border-radius:22%;object-fit:cover;box-shadow:0 10px 24px rgba(0,0,30,.25)}
+.gc .staff{position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:700;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:7px}
+.gc{color:inherit;text-decoration:none}
+.gth .ini{position:relative;font-size:44px;font-weight:800;color:#fff;text-shadow:0 2px 14px rgba(30,10,70,.4)}
+@media(max-width:1000px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.gc:nth-child(4n){border-right:1px solid var(--line)}.gc:nth-child(2n){border-right:0}}
+@media(max-width:600px){.gc{padding:12px}.gc b{font-size:14px}.gc .meta span:nth-child(2){display:none}}
+.lbl{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:#30343B}
+select.fld{appearance:auto;height:44px}
+.btn.danger{background:#fff;border:1px solid #F5B5B5;color:#D33}
+.btn:disabled{opacity:.5;cursor:not-allowed}
