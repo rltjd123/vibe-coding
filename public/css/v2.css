@@ -145,13 +145,17 @@ body{background:#fff}
 .plat .head{padding:64px 48px 60px;background:#FAFAFA}
 .plat .head h2{font-size:clamp(28px,3.3vw,40px);font-weight:500;letter-spacing:-1px;line-height:1.2;max-width:720px}
 .plat .head h2 span{color:#6B7280;font-weight:500}
-.pscroll{position:relative;height:calc(var(--n) * 70vh + 30vh);border-top:1px solid var(--line)}
-.pstick{position:sticky;top:64px;height:calc(100vh - 64px);max-height:820px;display:grid;grid-template-columns:278px minmax(0,1fr)}
+.pscroll{position:relative;border-top:1px solid var(--line)}
+.pstick{position:relative;height:640px;display:grid;grid-template-columns:278px minmax(0,1fr)}
 .pnav{border-right:1px solid var(--line);padding:90px 0 0 0;background:#FAFAFA}
 .pnav button{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 0 6px 46px;font-size:15px;font-weight:500;color:#C9CCD2;position:relative;transition:color .3s}
 .pnav button::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;background:transparent;transition:background .3s}
 .pnav button[aria-selected=true]{color:var(--ink)}
-.pnav button[aria-selected=true]::before{background:var(--sky)}
+.pnav button[aria-selected=true]::before{background:#DCE7FB}
+.pnav button i{position:absolute;left:0;top:4px;width:2px;height:0;background:var(--sky)}
+.pnav button[aria-selected=true] i{animation:pfill var(--dur,6s) linear forwards}
+.pscroll.hold .pnav button i{animation-play-state:paused}
+@keyframes pfill{to{height:calc(100% - 8px)}}
 .pnav button:hover{color:#6B7280}
 .pmain{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
 .ptext{padding:90px 48px 54px;border-bottom:1px solid var(--line);background:#FAFAFA;min-height:220px;position:relative}
