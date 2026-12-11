@@ -21,8 +21,10 @@ const ICON = {
   user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16182E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>',
 };
 
+// 새 디자인 화면(body.v2)은 새 로고·아이콘을 쓴다
+const V2 = () => document.body.classList.contains('v2');
 function logoHtml() {
-  return `<a class="brand" href="/" aria-label="홈"><span class="mark"><img src="/img/hb/logo.webp" alt="" width="34" height="34"></span><span class="name" data-site></span></a>`;
+  return `<a class="brand" href="/" aria-label="홈"><span class="mark"><img src="${V2() ? '/img/v2/logo.webp' : '/img/hb/logo.webp'}" alt="" width="34" height="34"></span><span class="name" data-site></span></a>`;
 }
 
 const SNS = {
@@ -57,7 +59,7 @@ function renderHeader() {
       ${CFG.YOUTUBE_URL ? `<a class="tb-ico" href="${esc(CFG.YOUTUBE_URL)}" target="_blank" rel="noopener" aria-label="유튜브">${SNS.yt}</a>` : ''}
       <a class="tb-ico" href="mailto:${esc(CFG.CONTACT_EMAIL)}" aria-label="메일 보내기">${SNS.mail}</a>
       ${CFG.CHALLENGE_URL ? `<a class="tb-cta" href="${esc(CFG.CHALLENGE_URL)}" target="_blank" rel="noopener">${esc(CFG.CHALLENGE_TEXT || '바이브코딩 챌린지')}</a>` : ''}
-      <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><img src="/img/hb/icon-nav-login.webp" alt="" width="40" height="40"></a>
+      <a class="me" href="/me" id="meBtn" aria-label="내 프로필"><img src="${V2() ? '/img/v2/i-user.webp' : '/img/hb/icon-nav-login.webp'}" alt="" width="40" height="40"></a>
       <button class="tb-ico tb-burger" type="button" id="tbBurger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="tbMenu">${SNS.menu}</button>
     </div></div>`;
   document.body.prepend(bar);
