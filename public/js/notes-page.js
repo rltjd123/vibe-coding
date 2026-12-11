@@ -14,12 +14,12 @@ window.renderLibrary = function (root, B) {
 
   root.classList.add('lib');
   root.innerHTML = `
-    <section class="lib-hero">
-      <span class="lib-tag">LOUD NOTE</span>
-      <h1>바이브코딩 자료, <mark>전부 무료</mark></h1>
-      <p>운영진이 직접 써 보고 고른 명령문과 방법을 모았어요.<br>그대로 복사해서 바로 써 보세요.</p>
+    <section class="glow-card">
+      <span class="pill">라우드 노트</span>
+      <h1>바이브코딩 자료, <span>전부 무료.</span></h1>
+      <p>운영진이 직접 써 보고 고른 명령문과 방법을 모았어요. 그대로 복사해서 바로 써 보세요.</p>
     </section>
-    ${BOARD_PREVIEW ? '<p class="bd-preview">미리보기 화면이에요. 지금 보이는 자료는 모두 예시예요.</p>' : ''}
+    ${BOARD_PREVIEW ? '<p class="notice">미리보기 화면이에요. 지금 보이는 자료는 모두 예시예요.</p>' : ''}
     <form class="lib-search" role="search" id="libForm"><label class="vh" for="libQ">자료 찾기</label>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="libQ" type="search" placeholder="제목이나 키워드로 찾기" value="${esc(kw)}" autocomplete="off"></form>

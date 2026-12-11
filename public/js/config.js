@@ -9,7 +9,7 @@ window.CFG = {
   BANNER_URL: '',
   // 맨 아래 사업자 정보: 법인·사업자 등록 후 채우면 보여요. 빈 칸은 숨겨져요.
   // (유료 강의·챌린지를 온라인으로 팔기 시작하면 상호·대표·사업자번호·통신판매업 신고번호·주소 표시가 필요해요)
-  BUSINESS: { name: '', ceo: '', regNo: '', mailOrderNo: '', address: '' },
+  BUSINESS: { name: '라우드', ceo: '이승민', regNo: '', mailOrderNo: '', address: '', phone: '' },
   // 맨 위 상단 바: 주소를 넣은 것만 보입니다.
   INSTAGRAM_URL: '',                   // 예: 'https://www.instagram.com/아이디'
   YOUTUBE_URL: '',                     // 예: 'https://www.youtube.com/@아이디'

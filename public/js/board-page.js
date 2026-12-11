@@ -7,18 +7,18 @@
   document.title = B.name;
 
   const soon = () => toast('미리보기라서 아직 글을 쓸 수 없어요');
-  const staffMark = (p) => (p.staff ? ' <img class="bd-staff" src="/img/hb/icon-badge-staff.webp" alt="운영진" width="18" height="18">' : '');
+  const staffMark = (p) => (p.staff ? '<span class="bd-staffb">운영진</span>' : '');
 
   function list() {
     const cats = ['전체', ...B.cats];
     const rows = B.posts.filter((p) => cat === '전체' || p.cat === cat);
     root.innerHTML = `
-      <div class="bd-head">
-        <div><h1>${esc(B.name)}</h1><p>${esc(B.desc)}</p></div>
-        <button class="hb-go" type="button" id="write">${BOARD_KEY === 'notes' ? '자료 올리기 (운영진)' : '글쓰기'}</button>
-      </div>
-      ${BOARD_PREVIEW ? '<p class="bd-preview">미리보기 화면이에요. 지금 보이는 글은 모두 예시이고, 글쓰기는 아직 열리지 않았어요.</p>' : ''}
-      <div class="chips bd-tabs" role="tablist">${cats.map((c) => `<button class="chip" type="button" role="tab" aria-pressed="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <section class="glow-card bd-head">
+        <div><span class="pill">${BOARD_KEY === 'notes' ? '라우드 노트' : '커뮤니티'}</span><h1>${esc(B.name)}<span>.</span></h1><p>${esc(B.desc)}</p></div>
+        <button class="btn-k" type="button" id="write">${BOARD_KEY === 'notes' ? '자료 올리기 (운영진)' : '글쓰기'}</button>
+      </section>
+      ${BOARD_PREVIEW ? '<p class="notice">미리보기 화면이에요. 지금 보이는 글은 모두 예시이고, 글쓰기는 아직 열리지 않았어요.</p>' : ''}
+      <div class="bd-tabs" role="tablist">${cats.map((c) => `<button class="chip" type="button" role="tab" aria-pressed="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
       <ul class="bd-list">${rows.map((p) => `
         <li><a href="?id=${p.id}">
           <span class="bd-cat">${esc(p.cat)}</span>
@@ -49,7 +49,7 @@
       <section class="bd-comments" aria-label="댓글">
         <h2>댓글 ${p.comments.length}</h2>
         <ul>${p.comments.map((c) => `<li><b>${esc(c.by)}${staffMark(c)}</b><p>${esc(c.text)}</p></li>`).join('') || '<li class="bd-empty">첫 댓글을 남겨 보세요.</li>'}</ul>
-        <form class="bd-cform" id="cform"><label class="vh" for="ctext">댓글</label><textarea class="fld" id="ctext" rows="2" placeholder="댓글을 남겨 보세요"></textarea><button class="hb-go" type="submit">남기기</button></form>
+        <form class="bd-cform" id="cform"><label class="vh" for="ctext">댓글</label><textarea class="fld" id="ctext" rows="2" placeholder="댓글을 남겨 보세요"></textarea><button class="btn-k" type="submit">남기기</button></form>
       </section>`;
     $('#cform').addEventListener('submit', (e) => { e.preventDefault(); soon(); });
     $('#pReport').addEventListener('click', soon);

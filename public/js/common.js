@@ -75,6 +75,22 @@ function renderHeader() {
       .filter(([, v]) => v).map(([k, v]) => `<span>${k}: ${esc(v)}</span>`).join('');
     const sns = [[CFG.INSTAGRAM_URL, '인스타그램'], [CFG.YOUTUBE_URL, '유튜브']].filter(([u]) => u)
       .map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+    if (V2()) {
+      // 새 디자인 맨 아래: 연락처 → 사업자 정보 → 저작권 (빈 칸은 숨김)
+      const info = [['상호', biz.name || CFG.SITE_NAME], ['대표자', biz.ceo], ['사업자등록번호', biz.regNo], ['통신판매업 신고번호', biz.mailOrderNo],
+        ['사업장 주소', biz.address], ['전화', biz.phone], ['이메일', CFG.CONTACT_EMAIL], ['호스팅 제공자', 'Cloudflare']]
+        .filter(([, v]) => v).map(([k, v]) => `<span><em>${k}</em> ${esc(v)}</span>`).join('');
+      const links = [[CFG.INSTAGRAM_URL, '인스타그램', 1], [CFG.YOUTUBE_URL, '유튜브', 1], ['/notes', '라우드 노트'], ['/community', '광장'], ['/contact', '문의 · 제휴'],
+        ['/terms', '이용약관'], ['/policy', '운영 정책']].filter(([u]) => u)
+        .map(([u, n, ext]) => `<a href="${esc(u)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${n}${ext ? ' ↗' : ''}</a>`).join('');
+      f.className = 'ftr2';
+      f.innerHTML = `<div class="f2-in">
+        <div class="f2-top"><a class="f2-mail" href="mailto:${esc(CFG.CONTACT_EMAIL)}">${esc(CFG.CONTACT_EMAIL)}</a><nav aria-label="바로 가기">${links}<a href="/privacy"><b>개인정보 처리방침</b></a></nav></div>
+        <div class="f2-info">${info}</div>
+        <div class="f2-bot"><span>© ${new Date().getFullYear()} ${esc(CFG.SITE_NAME)} · LOUD</span><a href="/contact">협업 문의는 문의 페이지를 먼저 봐 주세요 →</a></div>
+      </div>`;
+      fillConfig(); return;
+    }
     f.className = 'ftr';
     f.innerHTML = `<div class="ftr-in">
       <div class="ftr-brand">${logoHtml()}<p>AI로 만든 앱, 크게 울려 보세요.<br>파일 하나 올리면 바로 링크가 생겨요.</p></div>
