@@ -24,7 +24,8 @@ const ICON = {
 // 새 디자인 화면(body.v2)은 새 로고·아이콘을 쓴다
 const V2 = () => document.body.classList.contains('v2');
 function logoHtml() {
-  return `<a class="brand" href="/" aria-label="홈"><span class="mark"><img src="${V2() ? '/img/v2/logo.webp' : '/img/hb/logo.webp'}" alt="" width="34" height="34"></span><span class="name" data-site></span></a>`;
+  if (V2()) return `<a class="brand" href="/" aria-label="LOUD 홈"><img class="wm" src="/img/v2/loud-wordmark.svg" alt="LOUD" width="88" height="25"></a>`;
+  return `<a class="brand" href="/" aria-label="홈"><span class="mark"><img src="/img/hb/logo.webp" alt="" width="34" height="34"></span><span class="name" data-site></span></a>`;
 }
 
 const SNS = {
@@ -85,6 +86,7 @@ function renderHeader() {
         .map(([u, n, ext]) => `<a href="${esc(u)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${n}${ext ? ' ↗' : ''}</a>`).join('');
       f.className = 'ftr2';
       f.innerHTML = `<div class="f2-in">
+        <a class="f2-logo" href="/" aria-label="LOUD 홈"><img src="/img/v2/loud-wordmark-white.svg" alt="LOUD" width="106" height="30"></a>
         <div class="f2-top"><a class="f2-mail" href="mailto:${esc(CFG.CONTACT_EMAIL)}">${esc(CFG.CONTACT_EMAIL)}</a><nav aria-label="바로 가기">${links}<a href="/privacy"><b>개인정보 처리방침</b></a></nav></div>
         <div class="f2-info">${info}</div>
         <div class="f2-bot"><span>© ${new Date().getFullYear()} ${esc(CFG.SITE_NAME)} · LOUD</span><a href="/contact">협업 문의는 문의 페이지를 먼저 봐 주세요 →</a></div>

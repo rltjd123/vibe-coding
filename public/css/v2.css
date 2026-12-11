@@ -265,3 +265,6 @@ body.browse .gmore{display:none}
 .wave{-webkit-mask-image:linear-gradient(#000 60%,transparent 96%);mask-image:linear-gradient(#000 60%,transparent 96%)}
 .hero+.wrap,.hero~.wrap{position:relative;z-index:2}
 body:not(.browse) main.wrap{margin-top:-72px}
+
+.hero h1{line-height:0}
+.hero-wm{display:block;margin:0 auto;height:clamp(62px,10.5vw,124px);width:auto}
