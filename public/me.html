@@ -4,48 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>내 프로필</title>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/v2/favicon-32.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="/css/v2-base.css">
+<link rel="stylesheet" href="/css/v2-pages.css">
+<link rel="stylesheet" href="/css/v2-docs.css">
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
 </head>
-<body>
-<div class="wrap" style="max-width:860px">
-  <header id="hdr"></header>
-  <div class="empty hidden" id="guest">로그인하면 내 앱을 볼 수 있어요. <button class="btn" type="button" id="login" style="margin-left:10px">로그인</button></div>
+<body class="v2 sub">
+<main class="sub-wrap mep">
+  <section class="glow-card guest hidden" id="guest">
+    <span class="pill">내 정보</span>
+    <h1>로그인하고 <span>내 앱을 모아 보세요.</span></h1>
+    <p>올린 앱, 실행 수와 좋아요, 검토 상태를 한눈에 볼 수 있어요.</p>
+    <button class="btn-k" type="button" id="login" style="margin-top:22px">구글로 로그인</button>
+  </section>
 
-  <div id="body" class="hidden" style="display:flex;flex-direction:column;gap:20px">
-    <section class="card">
-      <h2>내 프로필</h2>
-      <form id="nickForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
-        <div style="flex:1;min-width:200px"><label class="lbl" for="nick">닉네임 (2~12자)</label><input class="fld" id="nick" maxlength="12" required></div>
-        <button class="btn" type="submit">바꾸기</button>
-      </form>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn ghost hidden" id="adminLink" href="/admin">운영자 검토 화면</a>
-        <button class="btn ghost" type="button" id="logout">로그아웃</button>
-        <button class="btn danger" type="button" id="leave">탈퇴하기</button>
+  <div id="body" class="hidden">
+    <section class="glow-card prof">
+      <img class="pav" id="pav" src="/img/v2/av0.webp" alt="">
+      <div class="pinfo">
+        <span class="pill">내 정보</span>
+        <h1 id="hi">안녕하세요</h1>
+        <p id="pstat">내가 올린 앱을 불러오는 중…</p>
       </div>
     </section>
 
-    <section class="card">
-      <div class="sec-h"><h2>내가 올린 앱</h2><a class="btn" href="/upload" style="margin-left:auto;min-height:40px">새 앱 올리기</a></div>
-      <div id="mine"></div>
-    </section>
+    <div class="megrid">
+      <section class="mcard" aria-labelledby="myH">
+        <div class="mhd"><h2 id="myH">내가 올린 앱</h2><a class="btn-k sm" href="/upload">+ 새 앱 올리기</a></div>
+        <div id="mine"></div>
+      </section>
+
+      <aside class="mcard side" aria-labelledby="setH">
+        <h2 id="setH">계정 설정</h2>
+        <form id="nickForm">
+          <label class="lbl" for="nick">닉네임 <small>(2~12자)</small></label>
+          <div class="nrow"><input class="fld" id="nick" maxlength="12" required><button class="btn-k sm" type="submit">바꾸기</button></div>
+        </form>
+        <a class="mlink hidden" id="adminLink" href="/admin">운영자 검토 화면 →</a>
+        <div class="mbtns">
+          <button class="btn-o sm" type="button" id="logout">로그아웃</button>
+          <button class="btn-o sm red" type="button" id="leave">탈퇴하기</button>
+        </div>
+        <p class="mnote">탈퇴하면 올린 앱과 내 정보가 모두 지워지고 되돌릴 수 없어요.</p>
+      </aside>
+    </div>
   </div>
-</div>
+</main>
 <footer id="ftr"></footer>
 
 <script>
 const ST = { pending: '검토 대기', approved: '공개 중', rejected: '반려', hidden: '숨김' };
+const cover = (id) => ['t-game', 't-quiz', 't-life', 't-draw'][[...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % 4];
 async function loadMine() {
   const d = await api('/api/games?mine=1');
-  const el = $('#mine');
-  if (!d.games.length) { el.innerHTML = '<p style="color:var(--dim);margin:0">아직 올린 앱이 없어요.</p>'; return; }
-  el.innerHTML = d.games.map((g) => `<div class="item">
-      <div class="grow"><b>${esc(g.name)}</b><small>실행 ${g.plays} · 좋아요 ${g.likes} · ${esc(g.created_at.slice(0, 10))}${g.review_note ? ' · 사유: ' + esc(g.review_note) : ''}</small></div>
+  const el = $('#mine'), L = d.games;
+  const plays = L.reduce((s, g) => s + (g.plays || 0), 0), likes = L.reduce((s, g) => s + (g.likes || 0), 0);
+  $('#pstat').textContent = `올린 앱 ${L.length}개 · 총 실행 ${plays.toLocaleString('ko-KR')}회 · 좋아요 ${likes.toLocaleString('ko-KR')}개`;
+  if (!L.length) { el.innerHTML = '<div class="gempty"><img src="/img/v2/empty.webp" alt=""><br>아직 올린 앱이 없어요. <a href="/upload" style="color:var(--sky);font-weight:600">첫 앱 올리기 →</a></div>'; return; }
+  el.innerHTML = L.map((g) => `<div class="mrow">
+      <a class="th" href="/game?id=${encodeURIComponent(g.id)}"><img src="/img/v2/${cover(g.id)}.webp" alt="">${g.has_logo ? `<img class="lg" src="/logo/${encodeURIComponent(g.id)}" alt="">` : ''}</a>
+      <div class="grow"><b>${esc(g.name)}</b><small>실행 ${g.plays} · 좋아요 ${g.likes} · ${esc(g.created_at.slice(0, 10))}</small>${g.review_note ? `<small class="why">사유: ${esc(g.review_note)}</small>` : ''}</div>
       <span class="st ${esc(g.status)}">${ST[g.status] || ''}</span>
-      <a class="btn ghost" style="min-height:40px" href="/game?id=${encodeURIComponent(g.id)}">열기</a>
-      <button class="btn danger" style="min-height:40px" type="button" data-del="${esc(g.id)}">지우기</button></div>`).join('');
+      <a class="btn-o sm" href="/game?id=${encodeURIComponent(g.id)}">열기</a>
+      <button class="btn-o sm red" type="button" data-del="${esc(g.id)}">지우기</button></div>`).join('');
   el.querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => {
     if (!confirm('이 앱을 지울까요? 지우면 되돌릴 수 없어요.')) return;
     try { await api('/api/games/' + b.dataset.del, { method: 'DELETE' }); loadMine(); } catch (e) { toast(e.message); }
@@ -54,14 +78,15 @@ async function loadMine() {
 App.ready.then(() => {
   if (!App.me) { $('#guest').classList.remove('hidden'); return; }
   $('#body').classList.remove('hidden');
-  $('#nick').value = App.me.nickname;
+  $('#nick').value = App.me.nickname; $('#hi').innerHTML = `${esc(App.me.nickname)}<span>님, 안녕하세요.</span>`;
+  $('#pav').src = '/img/v2/av' + ([...App.me.nickname].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % 6) + '.webp';
   if (App.me.isAdmin) $('#adminLink').classList.remove('hidden');
   loadMine().catch((e) => toast(e.message));
 });
 $('#login').onclick = openLogin;
 $('#nickForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  try { await api('/api/me', { method: 'PATCH', json: { nickname: $('#nick').value } }); toast('닉네임을 바꿨어요'); } catch (er) { toast(er.message); }
+  try { await api('/api/me', { method: 'PATCH', json: { nickname: $('#nick').value } }); toast('닉네임을 바꿨어요'); $('#hi').innerHTML = `${esc($('#nick').value)}<span>님, 안녕하세요.</span>`; } catch (er) { toast(er.message); }
 });
 $('#logout').onclick = async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); location.href = '/'; };
 $('#leave').onclick = async () => {
