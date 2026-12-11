@@ -3,346 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI로 만든 앱, 올리고 같이 써 보기</title>
-<meta name="description" content="게임, 도구, 무엇이든. 바이브코딩으로 만든 앱을 파일 하나로 올리고, 다른 사람이 만든 앱을 바로 써 보세요.">
-<link rel="icon" type="image/png" sizes="32x32" href="/img/hb/favicon-32.png">
-<link rel="apple-touch-icon" href="/img/hb/apple-touch-icon.png">
-<link rel="preload" as="image" href="/img/hb/sky-hq.webp" media="(min-width:721px)">
-<link rel="preload" as="image" href="/img/hb/sky-hq-m.webp" media="(max-width:720px)">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
-<link rel="stylesheet" href="/css/site.css">
+<title>LOUD · AI로 만든 웹게임과 앱을 올리고 함께 노는 곳</title>
+<meta name="description" content="AI로 만든 웹게임과 앱을 HTML 파일 하나로 올리고, 다른 사람이 만든 앱을 바로 해 보세요. 바이브코딩 소식과 커뮤니티까지 한곳에서.">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/v2/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/v2/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="/css/v2.css">
 <script src="/js/config.js"></script>
 <script src="/js/common.js"></script>
 <script src="/js/board-preview.js"></script>
 </head>
-<body>
-<div class="hb-hero" id="hero">
-  <div class="hb-layer hb-sky-layer" data-depth="6"><picture><source media="(max-width:720px)" srcset="/img/hb/sky-hq-m.webp"><img class="hb-bg hb-sky-hq" src="/img/hb/sky-hq.webp" alt=""></picture></div>
-  <div class="hb-shade"></div>
-  <nav class="hb-fly" id="fly" aria-label="행성으로 이동"></nav>
-  <div class="hb-inner">
-    <header id="hdr"></header>
-    <h1 class="hb-title">AI로 만든 앱,<br><em>크게 울려 보세요</em></h1>
-    <p class="hb-lead">행성을 눌러 앱을 찾아가거나, 아래 칸에 내 앱을 올려 보세요.</p>
-    <div class="hb-trio">
-      <div class="hb-door hb-door-l hb-car" data-side="left">
-        <div class="hb-slides">
-        <a class="hb-slide on" href="/community">
-          <span class="hb-door-top"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="40" height="40"><span><small>유저 커뮤니티</small><b>광장</b></span></span>
-          <span class="hb-door-sub">앱 자랑 · 질문 · 같이 만들 사람</span>
-          <ul class="hb-door-list" id="doorCom"></ul>
-          <span class="hb-door-go">들어가기 →</span>
-        </a>
-        </div>
-        <div class="hb-car-dots" role="tablist" aria-label="소식 넘기기"></div>
-        <button class="hb-car-btn" type="button" aria-label="다른 소식 보기">◀</button>
-      </div>
-      <section class="hb-drop" id="drop" aria-label="앱 올리기">
-        <div class="hb-stats hidden" id="stats" aria-label="라우드 현황"><div>오늘 올라온 앱<b id="stToday">-</b></div><div>전체 앱<b id="stApps">-</b></div><div>이용자<b id="stUsers">-</b></div></div>
-        <img src="/img/hb/icon-step2-upload.webp" alt="" width="56" height="56">
-        <h2>만든 앱 파일을 여기에 끌어다 놓으세요</h2>
-        <p>HTML 파일 하나 (5MB까지) · 올리면 바로 내 앱 링크가 생겨요</p>
-        <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
-        <label class="hb-go" for="file">파일 골라 올리기 →</label>
-        <p class="hb-sub"><button type="button" class="linkbtn" id="paste">코드를 복사해 왔다면? 붙여넣기로 올리기</button> · <a href="/policy#make">AI로 만드는 법 보기</a></p>
-      </section>
-      <div class="hb-door hb-door-r hb-car" data-side="right">
-        <div class="hb-slides">
-        <a class="hb-slide on" href="/notes">
-          <span class="hb-door-top"><img src="/img/hb/icon-badge-staff.webp" alt="" width="40" height="40"><span><small>운영진 자료실</small><b>라우드 노트</b></span></span>
-          <span class="hb-door-sub">AI 소식 · 바이브코딩 팁 · 공지</span>
-          <ul class="hb-door-list" id="doorNote"></ul>
-          <span class="hb-door-go">들어가기 →</span>
-        </a>
-        </div>
-        <div class="hb-car-dots" role="tablist" aria-label="소식 넘기기"></div>
-        <button class="hb-car-btn" type="button" aria-label="다른 소식 보기">▶</button>
-      </div>
+<body class="v2">
+
+<div class="promo hidden" id="promo"><a id="promoLink" target="_blank" rel="noopener"></a><button type="button" id="promoX" aria-label="안내 닫기">×</button></div>
+
+<!-- ① 첫 화면: LOUD + 픽셀 미니게임 + 올리는 곳 -->
+<section class="hero" id="drop-area">
+  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+  <h1>LOUD</h1>
+  <div class="mini">
+    <canvas id="pg" width="180" height="36" tabindex="0" aria-label="종이비행기 미니게임: 누르거나 스페이스바를 눌러 점프해 버그를 피하세요"></canvas>
+    <p class="mhint" id="mhint">눌러서 시작 · 스페이스바나 화면을 눌러 점프하고 버그를 피하세요</p>
+  </div>
+  <div class="up" id="drop" aria-label="앱 올리기">
+    <div class="ph" id="ph"><b>HTML 파일</b>을 여기에 끌어다 놓거나, <button type="button" class="linkbtn" id="paste">만든 코드를 붙여 넣으세요</button></div>
+    <div class="row2"><label class="plus" for="file" aria-label="파일 고르기"><img src="/img/v2/i-plus.webp" alt=""></label><span class="tip">HTML 파일 하나 · 5MB까지 · 올리면 바로 내 링크가 생겨요</span><label class="go" for="file">올리기 →</label></div>
+    <input class="vh" id="file" type="file" accept=".html,.htm,text/html">
+  </div>
+  <div class="stat hidden" id="stats">오늘 올라온 앱 <b id="stToday">-</b><span>·</span>전체 앱 <b id="stApps">-</b><span>·</span>이용자 <b id="stUsers">-</b></div>
+</section>
+
+<main class="wrap">
+
+<!-- ② 라우드 노트: 사방에서 열리는 창 -->
+<section class="sec homeonly" id="note">
+  <div class="head"><span class="pill">라우드 노트</span>
+    <h2>이번 주 바이브코딩 소식. <span>AI 소식, 잘 만드는 법, 공지와 이번 주 게임까지 한곳에서.</span></h2></div>
+  <div class="stagebg">
+    <div class="stg" id="stg">
+      <div class="win sat tl" data-from="260,200"><div class="tb"><i></i><i></i><i></i><span>TOP 1 앱</span></div>
+        <div class="bd" id="w-top"></div></div>
+
+      <div class="win main"><div class="tb"><i></i><i></i><i></i></div>
+        <div class="app">
+          <aside class="sb"><div class="ws"><img src="/img/v2/logo.webp" alt="" width="20" height="20">라우드 노트</div>
+            <div role="tablist" id="nTabs"></div>
+            <h6>바로 가기</h6><a class="sbl" href="/notes"><img class="si" src="/img/v2/flag.webp" alt="">자료실 전체</a><a class="sbl" href="/community"><img class="si" src="/img/v2/i-chat.webp" alt="">광장</a></aside>
+          <div class="pane"><div class="top">⌂ <b id="nTitle">홈</b><a style="margin-left:auto;color:inherit" href="/notes">전체 보기 →</a></div>
+            <div class="bd"><h3 id="nHello">이번 주 라우드 노트</h3>
+              <form class="ask" id="nAsk" action="/notes" role="search"><label class="vh" for="nq">자료 찾기</label><input id="nq" name="q" placeholder="궁금한 걸 찾아보세요. 예) 휴대폰에서 터치가 안 먹어요" autocomplete="off"><div class="r">라우드 노트에서 찾기 <button type="submit" aria-label="찾기">↑</button></div></form>
+              <div class="lh"><span id="nList">최근 글</span></div>
+              <ul class="rows" id="nRows"></ul>
+              <a class="card2" id="nCard" href="/notes"></a>
+            </div></div>
+        </div></div>
+
+      <div class="win sat bl" data-from="300,-150"><div class="tb"><i></i><i></i><i></i><span># 광장 · 최근 글</span></div>
+        <div class="bd" id="w-com"></div></div>
+
+      <div class="win sat tr" data-from="-240,180"><div class="tb"><i></i><i></i><i></i><span>라우드 릴스</span></div>
+        <div class="bd"><a class="reel2" id="w-reel" href="#"><span class="pl">▶</span><b>라우드 릴스</b><small id="w-reel-s">곧 올라와요</small><div class="bar2"><i></i></div></a>
+          <div class="tabs2"><b>▶ 릴스</b><span>이번 주 TOP 5</span><span>만든 과정</span></div></div></div>
+
+      <div class="win sat br toastw" data-from="-260,-120"><div class="tb"><i></i><i></i><i></i><span>방금 올라온 앱</span></div>
+        <a class="bd" id="w-new" href="/?tab=new"><img class="ic" src="/img/v2/spark.webp" alt=""><span><b>첫 앱을 기다려요</b><small>올리면 여기에 떠요</small></span></a></div>
     </div>
-    <div class="hb-below" id="below">
-    <section class="hb-top hidden" id="top" aria-labelledby="topH">
-      <div class="hb-sec"><h2 id="topH"><span class="hb-top-badge">TOP</span> 랭킹</h2><span class="hb-sec-note">실행 수 기준</span><a href="/?tab=popular">전체 순위 →</a></div>
-      <ol class="hb-rank" id="topRow"></ol>
-    </section>
-    <div class="hb-sec hb-sec-feat hidden" id="featH"><h2>대표 앱</h2><a href="/?tab=new">방금 올라온 앱 →</a></div>
-    <section class="hb-feat hidden" id="feat" aria-label="지금 가장 인기 있는 앱">
-      <a class="hb-feat-view" id="featView" href="#"><span class="hb-feat-big" aria-hidden="true">말 한 줄<br><i>→</i> <em>앱 하나</em></span><span class="hb-feat-play"><img src="/img/hb/float-play.webp" alt="" width="84" height="84"></span></a>
-      <div class="hb-feat-info">
-        <span class="hb-feat-tag"><img src="/img/hb/icon-nav-popular.webp" alt="" width="22" height="22"><span id="featTag">지금 가장 인기 있는 앱</span></span>
-        <h2 id="featName"></h2>
-        <p class="hb-feat-by" id="featBy"></p>
-        <p class="hb-feat-desc" id="featDesc"></p>
-        <p class="hb-feat-stat" id="featStat"></p>
-        <a class="hb-go" id="featGo" href="#">지금 해 보기 →</a>
-      </div>
-    </section>
+    <button class="replay" id="replay">↻ 다시 펼치기</button>
+  </div>
+</section>
+
+<!-- ③ 올라온 앱 -->
+<section class="sec gl" id="games">
+  <div class="head"><span class="pill" id="gPill">올라온 앱</span>
+    <h2 id="gTitle">오늘도 새 앱이 올라왔어요. <span>눌러서 바로 해 보세요. 설치는 필요 없어요.</span></h2></div>
+  <div class="gbar"><span id="gtabs"><a class="gt" href="/?tab=popular" data-t="popular">인기 앱</a> <a class="gt" href="/?tab=new" data-t="new">방금 올라온 앱</a> <a class="gt" href="/?tab=played" data-t="played">내가 써 본 앱</a> <a class="gt" href="/?tab=search" data-t="search">찾기</a></span><span class="sp"></span>
+    <span class="sort homeonly" id="gsort"><button aria-pressed="true" data-s="popular">인기순</button><button aria-pressed="false" data-s="new">최신순</button></span></div>
+  <form class="gsearch hidden" id="searchForm" role="search"><label class="vh" for="q">앱 찾기</label><input class="fld" id="q" type="search" placeholder="앱 이름이나 설명으로 찾기" maxlength="30"><button class="btn" type="submit">찾기</button></form>
+  <div class="ggrid" id="ggrid"></div>
+  <div class="gmore"><a class="gmoreb" id="gmoreb" href="/?tab=popular">앱 전체 보기</a></div>
+</section>
+
+<!-- ④ 목표 + 이용 방법 -->
+<section class="sec plat homeonly" id="how">
+  <div class="head"><span class="pill">우리의 목표</span>
+    <h2>누구나 만든 것을 크게.<br><span>코드를 몰라도 AI로 만든 게임 하나가 친구 한 명에게, 그리고 천 명에게 닿는 곳을 만듭니다.</span></h2></div>
+  <div class="pscroll" id="pscroll" style="--n:5">
+    <div class="pstick">
+      <nav class="pnav" role="tablist" id="pnav"></nav>
+      <div class="pmain"><div class="ptext" id="ptext"></div><div class="pview" id="pview"></div></div>
     </div>
   </div>
-</div>
+</section>
 
-<div class="wrap">
+<!-- ⑤ 자주 묻는 질문 -->
+<section class="sec faq homeonly" aria-labelledby="faqH">
+  <span class="pill">자주 묻는 질문</span>
+  <h2 class="fh" id="faqH">궁금한 점이 있나요?</h2>
+  <details class="faq-i"><summary>라우드는 어떤 곳인가요?</summary><p>AI로 만든 앱을 올리고, 다른 사람이 만든 앱을 바로 써 볼 수 있는 곳이에요. 게임, 퀴즈, 생활 도구, 그림판처럼 무엇이든 HTML 파일 하나면 올릴 수 있고, 올리면 친구에게 보낼 수 있는 내 앱 링크가 생겨요.</p></details>
+  <details class="faq-i"><summary>돈이 드나요?</summary><p>아니요. 앱을 올리고, 써 보고, 공유하는 건 모두 무료예요. 운영진이 따로 여는 강의나 챌린지는 유료일 수 있고, 그때는 미리 분명하게 안내해요.</p></details>
+  <details class="faq-i"><summary>코딩을 몰라도 되나요?</summary><p>네. ChatGPT나 Claude 같은 AI에게 만들고 싶은 앱을 말하고, 완성된 코드를 HTML 파일로 저장하면 돼요. 코드를 복사해 왔다면 파일 없이 붙여넣기로 올릴 수도 있어요.</p></details>
+  <details class="faq-i"><summary>어떤 파일을 올릴 수 있나요?</summary><p>HTML 파일 하나, 5MB까지예요. 그림과 소리는 파일 안에 넣거나 코드로 그려야 하고, 인터넷에서 다른 주소를 불러오는 기능(로그인, 서버 저장 등)은 안전을 위해 막혀 있어요. 라이브러리는 cdnjs, jsdelivr, unpkg 주소만 쓸 수 있어요.</p></details>
+  <details class="faq-i"><summary>올리면 바로 다른 사람에게 보이나요?</summary><p>올리자마자 내 앱 링크가 생기지만, 목록에 공개되는 건 운영진이 확인한 뒤예요. 한 사람당 하루 5개까지 올릴 수 있어요.</p></details>
+  <details class="faq-i"><summary>올린 앱을 고치거나 지울 수 있나요?</summary><p>네. 내 앱 화면에서 '새 버전 올리기'로 고친 파일을 다시 올릴 수 있고, '이 앱 지우기'로 언제든 지울 수 있어요. 탈퇴하면 올린 앱과 개인정보가 모두 지워져요.</p></details>
+  <details class="faq-i"><summary>다른 사람 앱을 고쳐 만들어도 되나요?</summary><p>만든 사람이 '고쳐 만들기(리믹스)'를 허락한 앱만 가능해요. 리믹스한 앱에는 원작 앱이 함께 표시돼요.</p></details>
+  <details class="faq-i"><summary>다른 사람이 만든 앱을 열어도 안전한가요?</summary><p>모든 앱은 사이트와 분리된 공간에서 실행돼서, 내 로그인 정보나 다른 사이트에 접근할 수 없어요. 그래도 이상한 앱을 보면 앱 화면의 '신고'를 눌러 주세요. 신고가 쌓이면 자동으로 숨겨지고 운영진이 확인해요.</p></details>
+  <details class="faq-i"><summary>어떤 개인정보를 모으나요?</summary><p>구글 로그인으로 받은 이메일과, 직접 정한 닉네임만 저장해요. 이메일은 다른 사람에게 보이지 않아요. 자세한 내용은 개인정보처리방침에 있어요.</p></details>
+  <details class="faq-i"><summary>협업이나 문의는 어디로 하나요?</summary><p>문의 페이지나 메일로 연락 주세요. 운영진이 직접 읽고 답해요.</p></details>
+  <p class="faq-more">더 궁금한 게 있나요? <a href="/contact">문의하기 →</a></p>
+</section>
 
-  <div class="promo hidden" id="promo"><a id="promoLink" target="_blank" rel="noopener"></a><button type="button" id="promoX" aria-label="안내 닫기">×</button></div>
-
-  <section aria-label="앱 목록">
-    <nav class="chips browse-tabs hidden" id="browseTabs" aria-label="목록 바꾸기">
-      <a class="chip" href="/?tab=new" data-t="new">방금 올라온 앱</a>
-      <a class="chip" href="/?tab=popular" data-t="popular">인기 앱</a>
-      <a class="chip" href="/?tab=played" data-t="played">내가 써 본 앱</a>
-      <a class="chip" href="/?tab=search" data-t="search">찾기</a>
-    </nav>
-    <div class="sec-h" style="margin-bottom:14px">
-      <h1 id="listTitle">인기 앱</h1>
-      <form id="searchForm" class="hidden" role="search" style="display:flex;gap:8px;flex:1;max-width:420px">
-        <label class="vh" for="q">앱 찾기</label>
-        <input class="fld" id="q" type="search" placeholder="앱 이름이나 설명으로 찾기" maxlength="30">
-        <button class="btn" type="submit">찾기</button>
-      </form>
-    </div>
-    <div class="games" id="grid"></div>
-    <div class="empty hidden" id="empty"></div>
-  </section>
-
-  <section class="faq" aria-labelledby="faqH">
-    <h2 class="hb-h2" id="faqH">자주 묻는 질문</h2>
-      <details class="faq-i"><summary>라우드는 어떤 곳인가요?</summary><p>AI로 만든 앱을 올리고, 다른 사람이 만든 앱을 바로 써 볼 수 있는 곳이에요. 게임, 퀴즈, 생활 도구, 그림판처럼 무엇이든 HTML 파일 하나면 올릴 수 있고, 올리면 친구에게 보낼 수 있는 내 앱 링크가 생겨요.</p></details>
-      <details class="faq-i"><summary>돈이 드나요?</summary><p>아니요. 앱을 올리고, 써 보고, 공유하는 건 모두 무료예요. 운영진이 따로 여는 강의나 챌린지는 유료일 수 있고, 그때는 미리 분명하게 안내해요.</p></details>
-      <details class="faq-i"><summary>코딩을 몰라도 되나요?</summary><p>네. ChatGPT나 Claude 같은 AI에게 만들고 싶은 앱을 말하고, 완성된 코드를 HTML 파일로 저장하면 돼요. 코드를 복사해 왔다면 파일 없이 붙여넣기로 올릴 수도 있어요. 자세한 방법은 '이렇게 만들어요'와 운영 정책의 'AI로 만드는 법'에 있어요.</p></details>
-      <details class="faq-i"><summary>어떤 파일을 올릴 수 있나요?</summary><p>HTML 파일 하나, 5MB까지예요. 그림과 소리는 파일 안에 넣거나 코드로 그려야 하고, 인터넷에서 다른 주소를 불러오는 기능(로그인, 서버 저장 등)은 안전을 위해 막혀 있어요. 라이브러리는 cdnjs, jsdelivr, unpkg 주소만 쓸 수 있어요.</p></details>
-      <details class="faq-i"><summary>올리면 바로 다른 사람에게 보이나요?</summary><p>올리자마자 내 앱 링크가 생기지만, 목록에 공개되는 건 운영진이 확인한 뒤예요. 한 사람당 하루 5개까지 올릴 수 있어요.</p></details>
-      <details class="faq-i"><summary>올린 앱을 고치거나 지울 수 있나요?</summary><p>네. 내 앱 화면에서 '새 버전 올리기'로 고친 파일을 다시 올릴 수 있고, '이 앱 지우기'로 언제든 지울 수 있어요. 탈퇴하면 올린 앱과 개인정보가 모두 지워져요.</p></details>
-      <details class="faq-i"><summary>다른 사람 앱을 고쳐 만들어도 되나요?</summary><p>만든 사람이 '고쳐 만들기(리믹스)'를 허락한 앱만 가능해요. 리믹스한 앱에는 원작 앱이 함께 표시돼요.</p></details>
-      <details class="faq-i"><summary>다른 사람이 만든 앱을 열어도 안전한가요?</summary><p>모든 앱은 사이트와 분리된 공간에서 실행돼서, 내 로그인 정보나 다른 사이트에 접근할 수 없어요. 그래도 이상한 앱을 보면 앱 화면의 '신고'를 눌러 주세요. 신고가 쌓이면 자동으로 숨겨지고 운영진이 확인해요.</p></details>
-      <details class="faq-i"><summary>어떤 개인정보를 모으나요?</summary><p>구글 로그인으로 받은 이메일과, 직접 정한 닉네임만 저장해요. 이메일은 다른 사람에게 보이지 않아요. 자세한 내용은 개인정보처리방침에 있어요.</p></details>
-      <details class="faq-i"><summary>협업이나 문의는 어디로 하나요?</summary><p>문의 페이지나 메일로 연락 주세요. 운영진이 직접 읽고 답해요.</p></details>
-    <p class="faq-more">더 궁금한 게 있나요? <a href="/contact">문의하기 →</a></p>
-  </section>
-
-  <section aria-label="만드는 순서" id="howto">
-    <h2 class="hb-h2">이렇게 만들어요</h2>
-    <div class="hb-steps">
-      <div class="hb-step"><img src="/img/hb/icon-step1-ask-ai.webp" alt="" width="64" height="64"><div><b>1. AI에게 시키기</b><span>ChatGPT나 Claude에 만들고 싶은 앱을 말하고 HTML 파일로 받기</span></div></div>
-      <div class="hb-step"><img src="/img/hb/icon-step2-upload.webp" alt="" width="64" height="64"><div><b>2. 파일 올리기</b><span>맨 위 칸에 HTML 파일 하나를 끌어다 놓기</span></div></div>
-      <div class="hb-step"><img src="/img/hb/icon-step3-share.webp" alt="" width="64" height="64"><div><b>3. 링크 공유</b><span>바로 생긴 내 앱 링크를 친구에게 보내기</span></div></div>
-    </div>
-  </section>
-</div>
+</main>
 <footer id="ftr"></footer>
-
-<script>
-const tab = new URLSearchParams(location.search).get('tab') || 'popular';
-// 둘러보기 화면: 주소에 tab 이 있으면 첫 화면(행성·올리기 칸)을 빼고 앱 목록만 바로 보여 준다
-if (new URLSearchParams(location.search).has('tab')) {
-  document.body.classList.add('browse', 'hb-page');
-  document.body.insertAdjacentHTML('afterbegin', '<div class="hb-sky" aria-hidden="true"></div>');
-  $('#browseTabs').classList.remove('hidden');
-  $('#browseTabs').querySelectorAll('[data-t]').forEach((a) => { if (a.dataset.t === tab) a.setAttribute('aria-current', 'page'); });
-}
-const grid = $('#grid'), empty = $('#empty');
-
-function show(games, msg) {
-  fillGrid(grid, games, 9);
-  empty.classList.toggle('hidden', games.length > 0);
-  empty.textContent = msg;
-}
-async function load(q) {
-  try {
-    if (tab === 'played') {
-      $('#listTitle').textContent = '내가 써 본 앱';
-      return show(Played.list(), '아직 써 본 앱이 없어요. 아무 앱이나 눌러 보세요.');
-    }
-    if (tab === 'search') {
-      $('#listTitle').textContent = '앱 찾기';
-      $('#searchForm').classList.remove('hidden');
-      const d = await api('/api/games?q=' + encodeURIComponent(q || ''));
-      return show(d.games, q ? '찾는 앱이 없어요. 다른 말로 찾아보세요.' : '아직 올라온 앱이 없어요.');
-    }
-    $('#listTitle').textContent = tab === 'new' ? '방금 올라온 앱' : '인기 앱';
-    const d = await api('/api/games?sort=' + (tab === 'new' ? 'new' : 'popular'));
-    show(d.games, '아직 올라온 앱이 없어요. 첫 앱을 올려 보세요!');
-  } catch (e) { show([], e.message); }
-}
-// 첫 화면: 이퀄라이저 막대, 마우스를 따라 움직이는 배경
-(function () {
-  const eq = $('.hb-eq') || document.createElement('div');
-  [30, 54, 80, 110, 66, 96, 128, 84, 58, 100, 70, 42, 26, 48].forEach((h, i) => {
-    const b = document.createElement('i'); b.style.setProperty('--h', h); b.style.setProperty('--i', i); eq.appendChild(b);
-  });
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(hover: none)').matches) return;
-  const layers = [...document.querySelectorAll('.hb-layer')];
-  let raf = 0;
-  addEventListener('pointermove', (e) => {
-    if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
-      layers.forEach((l) => { const d = +l.dataset.depth; l.style.transform = `translate(${-x * d}px,${-y * d * 0.6}px)`; });
-    });
-  });
-})();
-
-// 떠다니는 행성: config.js 의 ORBIT 목록. 행성마다 제자리에서 천천히 떠다니고, 누르면 그곳으로 간다.
-(function () {
-  const box = $('#fly'); if (!box) return;
-  const items = (CFG.ORBIT || []).slice(0, 4);
-  // 자리 [가로%, 세로px, 크기px] — 넓은 화면 / 휴대폰
-  const WIDE = [[20, 230, 120], [9, 60, 84], [80, 270, 90], [89, 64, 100]];
-  const NARROW = [[50, 26, 92], [13, 70, 60], [87, 64, 62], [86, 176, 0]];
-  function place() {
-    const S = innerWidth > 900 ? WIDE : NARROW;
-    [...box.children].forEach((a, i) => {
-      const [x, y, z] = S[i] || [0, 0, 0];
-      a.hidden = !z;
-      a.style.left = `calc(${x}% - ${z / 2}px)`; a.style.top = y + 'px';
-      a.querySelector('.hb-fb').style.width = a.querySelector('.hb-fb').style.height = z + 'px';
-    });
-  }
-  items.forEach((it, i) => {
-    const a = document.createElement('a');
-    a.className = 'hb-fp' + (i === 0 ? ' hot' : '');
-    a.href = it.url || '#';
-    if (/^https?:/.test(it.url || '') && !it.url.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.style.setProperty('--g', it.glow || 'rgba(59,91,219,.45)');
-    a.style.setProperty('--d', (-i * 2.7) + 's');
-    a.style.setProperty('--t', (10 + (i % 3) * 2) + 's');
-    a.innerHTML = `<span class="hb-fb"><img src="${esc(it.img)}" alt="" draggable="false"></span><span class="hb-ft">${esc(it.label)}</span><span class="hb-lock" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
-    a.addEventListener('mouseenter', () => { box.querySelectorAll('.hb-fp').forEach((x) => x.classList.toggle('hot', x === a)); });
-    box.appendChild(a);
-  });
-  place(); addEventListener('resize', place);
-})();
-
-// 대표 앱 칸의 폭을 양옆 카드의 바깥 끝(3D로 기울어진 실제 보이는 위치)에 맞춘다
-function fitFeat() {
-  const feat = $('#below'), trio = $('.hb-trio');
-  if (!feat || !trio) return;
-  feat.style.width = '';
-  let L = Infinity, R = -Infinity;
-  for (const el of trio.children) { const b = el.getBoundingClientRect(); if (b.width) { L = Math.min(L, b.left); R = Math.max(R, b.right); } }
-  if (R > L) feat.style.width = Math.round(R - L) + 'px';
-}
-document.querySelectorAll('.hb-door').forEach((d) => d.addEventListener('animationend', fitFeat));
-addEventListener('resize', fitFeat);
-document.fonts?.ready.then(fitFeat);
-
-// 업로드 칸 위 숫자: 오늘 올라온 앱 · 전체 앱 · 이용자
-api('/api/stats').then((d) => {
-  const n = (v) => Number(v || 0).toLocaleString('ko-KR');
-  $('#stToday').textContent = n(d.today); $('#stApps').textContent = n(d.apps); $('#stUsers').textContent = n(d.users);
-  $('#stats').classList.remove('hidden');
-}).catch(() => {});
-
-// 대표 앱: config.js 의 FEATURED_ID 가 있으면 그 앱, 없으면 가장 많이 실행된 앱
-(async function () {
-  let g = null, list = [];
-  try {
-    const d = await api('/api/games?sort=popular');
-    list = d.games || [];
-    g = (CFG.FEATURED_ID && list.find((x) => x.id === CFG.FEATURED_ID)) || list[0];
-  } catch {}
-  if (!g) return;   // 올라온 앱이 없으면 칸을 숨긴 채로 둔다
-  // TOP 랭킹: 실행 많은 순 5개. 빈 자리는 "내 앱을 올려 보세요" 칸으로 채운다
-  const n = (v) => Number(v || 0).toLocaleString('ko-KR');
-  const ranks = list.slice(0, 5).map((x, i) => `<li><a class="hb-rk${i === 0 ? ' first' : ''}" href="/game?id=${encodeURIComponent(x.id)}">
-      <span class="hb-rk-n">${i + 1}</span>
-      <span class="hb-rk-t" style="background:${colorOf(x.id)}">${x.has_logo ? `<img src="/logo/${encodeURIComponent(x.id)}" alt="" loading="lazy">` : esc([...x.name][0] || '?')}</span>
-      <span class="hb-rk-i"><b>${esc(x.name)}</b><small>${n(x.plays)}번 실행 · 좋아요 ${n(x.likes)}</small></span></a></li>`);
-  for (let i = ranks.length; i < 5; i++) ranks.push(`<li><a class="hb-rk empty" href="#drop"><span class="hb-rk-n">${i + 1}</span><span class="hb-rk-t">+</span><span class="hb-rk-i"><b>비어 있어요</b><small>내 앱을 올려 순위에 올라 보세요</small></span></a></li>`);
-  $('#topRow').innerHTML = ranks.join('');
-  $('#top').classList.remove('hidden');
-  $('#featH').classList.remove('hidden');
-  const href = '/game?id=' + encodeURIComponent(g.id);
-  if (CFG.FEATURED_ID === g.id && CFG.FEATURED_LABEL) $('#featTag').textContent = CFG.FEATURED_LABEL;
-  $('#featName').textContent = g.name;
-  $('#featBy').textContent = '제작: ' + (g.nickname || '') + (g.staff ? ' · 운영진' : '');
-  $('#featDesc').textContent = g.description || '설명이 없어요. 눌러서 바로 써 보세요.';
-  $('#featStat').textContent = `${Number(g.plays || 0).toLocaleString('ko-KR')}번 실행 · 좋아요 ${Number(g.likes || 0).toLocaleString('ko-KR')}`;
-  $('#featGo').href = $('#featView').href = href;
-  $('#featView').setAttribute('aria-label', g.name + ' 해 보기');
-  const view = $('#featView');
-  view.style.background = colorOf(g.id);
-  // 넓은 화면에서는 실제 앱을 미리보기로 띄운다 (조작 없이 화면만). 휴대폰은 데이터 절약을 위해 로고만.
-  if (matchMedia('(min-width:721px)').matches) {
-    const f = document.createElement('iframe');
-    f.setAttribute('sandbox', CFG.GAME_SANDBOX);
-    f.setAttribute('loading', 'lazy');
-    f.setAttribute('tabindex', '-1');
-    f.setAttribute('aria-hidden', 'true');
-    f.title = g.name + ' 미리보기';
-    f.src = '/play/' + encodeURIComponent(g.id);
-    view.prepend(f);
-  } else {
-    view.insertAdjacentHTML('afterbegin', g.has_logo ? `<img class="hb-feat-logo" src="/logo/${encodeURIComponent(g.id)}" alt="">` : `<span class="hb-feat-ini" aria-hidden="true">${esc([...g.name][0] || '?')}</span>`);
-  }
-  $('#feat').classList.remove('hidden');
-  fitFeat();
-})();
-
-// 양옆 카드 넘기기: 광장·라우드 노트 뒤에 config.js 의 HEADLINES(사업·이벤트 소식)를 붙인다
-document.querySelectorAll('.hb-car').forEach((car) => {
-  const side = car.dataset.side, box = car.querySelector('.hb-slides');
-  (CFG.HEADLINES || []).filter((h) => (h.side || 'right') === side).forEach((h) => {
-    const a = document.createElement('a');
-    a.className = 'hb-slide hb-hl'; a.href = h.url || '#';
-    if (/^https?:/.test(h.url || '') && !h.url.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.innerHTML = `<span class="hb-hl-tag">${esc(h.tag || '소식')}</span>${h.img ? `<img class="hb-hl-img" src="${esc(h.img)}" alt="">` : ''}<b class="hb-hl-t">${esc(h.title)}</b>${h.text ? `<span class="hb-hl-x">${esc(h.text)}</span>` : ''}<span class="hb-door-go">${esc(h.cta || '자세히 보기')} →</span>`;
-    box.appendChild(a);
-  });
-  const slides = [...box.children], dots = car.querySelector('.hb-car-dots'), btn = car.querySelector('.hb-car-btn');
-  if (slides.length < 2) { dots.remove(); btn.remove(); return; }
-  let cur = 0;
-  dots.innerHTML = slides.map((_, i) => `<button type="button" role="tab" aria-label="${i + 1}번째 소식"></button>`).join('');
-  const show = (i) => {
-    cur = (i + slides.length) % slides.length;
-    slides.forEach((el, k) => { el.classList.toggle('on', k === cur); el.tabIndex = k === cur ? 0 : -1; el.setAttribute('aria-hidden', String(k !== cur)); });
-    [...dots.children].forEach((d, k) => d.setAttribute('aria-selected', String(k === cur)));
-  };
-  const auto = () => {};   // 자동으로 넘기지 않는다 (화살표·점·밀기로만)
-  btn.addEventListener('click', () => { show(cur + 1); auto(); });
-  [...dots.children].forEach((d, k) => d.addEventListener('click', () => { show(k); auto(); }));
-  let sx = null;
-  car.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-  car.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); auto(); } });
-  show(0); auto();
-});
-
-// 양옆 입구 카드: 최근 글 제목 5개 (좁은 화면은 3개)
-[['#doorCom', BOARD.community], ['#doorNote', BOARD.notes]].forEach(([sel, b]) => {
-  const el = $(sel); if (!el) return;
-  el.innerHTML = b.posts.length >= 3
-    ? b.posts.slice(0, 5).map((p) => `<li><small>${esc(p.cat)}</small>${esc(p.title.replace(/^\[예시\]\s*/, ''))}</li>`).join('')
-    : '<li class="hb-door-empty">첫 글을 남겨 보세요</li>';
-});
-
-$('#searchForm').addEventListener('submit', (e) => { e.preventDefault(); load($('#q').value.trim()); });
-const q0 = new URLSearchParams(location.search).get('q') || '';
-if (q0 && $('#q')) $('#q').value = q0;
-load(q0);
-
-// 안내 배너: 운영자가 config.js 에 채운 경우에만 보이고, 닫으면 같은 문구는 다시 안 뜬다
-(function () {
-  const t = CFG.BANNER_TEXT, u = CFG.BANNER_URL;
-  if (!t || !u) return;
-  try { if (localStorage.getItem('promoX') === t) return; } catch {}
-  $('#promoLink').textContent = t + ' →';
-  $('#promoLink').href = u;
-  $('#promo').classList.remove('hidden');
-  $('#promoX').addEventListener('click', () => { $('#promo').classList.add('hidden'); try { localStorage.setItem('promoX', t); } catch {} });
-})();
-
-// 파일을 고르면 올리기 화면으로 넘긴다
-async function takeFile(file) {
-  if (!file) return;
-  if (!/\.html?$/i.test(file.name)) return toast('HTML 파일만 올릴 수 있어요');
-  if (file.size > 5 * 1024 * 1024) return toast('앱 파일은 5MB까지 올릴 수 있어요');
-  handOffGame({ name: file.name, text: await file.text() });
-}
-$('#paste').onclick = openPasteCode;
-$('#file').addEventListener('change', (e) => takeFile(e.target.files[0]));
-const drop = $('#drop');
-['dragenter', 'dragover'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => takeFile(e.dataTransfer.files[0]));
-</script>
+<script src="/js/home-v2.js"></script>
 </body>
 </html>
